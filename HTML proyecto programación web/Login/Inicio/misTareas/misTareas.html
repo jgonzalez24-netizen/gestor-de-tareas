@@ -46,7 +46,7 @@
                     <p>8 tareas registradas · 4 por completar · 4 completadas</p>
                 </div>
 
-                <button type="button" class="btn-add" class="modal" class="modal-contenido" id="abrirModal">+ Agregar tarea</button>
+                <button type="button" class="btn-add" id="abrirModal">+ Agregar tarea</button>
             </section>
 
             <section class="tasks-layout">
@@ -84,7 +84,7 @@
                             <h3>Mis tareas · 8 registradas</h3>
                         </div>
 
-                        <div class="task-item">
+                        <div class="task-item" id="tareaConsulta">
                             <div class="task-info">
                                 <input type="checkbox">
                                 <div>
@@ -98,8 +98,8 @@
                             </div>
 
                             <div class="task-actions">
-                                <a href="#" class="action-edit">Editar</a>
-                                <a href="#" class="action-delete">Eliminar</a>
+                                <a href="#" class="action-edit" id="editarConsulta">Editar</a>
+                                <a href="#" class="action-delete" id="btnEliminarConsulta">Eliminar</a>
                             </div>
                         </div>
 
@@ -113,7 +113,7 @@
                     <div class="card">
                         <h3>Crear o editar tarea</h3>
 
-                        <form>
+                        <form >
                             <div class="form-group">
                                 <label>Nombre *</label>
                                 <input type="text" placeholder="Ej. Consultas SQL">
@@ -190,7 +190,7 @@
 
                 <h2>Agregar nueva tarea</h2>
 
-       <form>
+       <form id="formTarea">
 
             <div class="form-group">
                 <label>Nombre *</label>
@@ -266,32 +266,223 @@
                 </button>
             </div>
 
+            
+
         </form>
+            <div id="confirmacionGuardado" class="confirmacion">
+
+                <div class="icono-check">
+                    ✓
+                </div>
+
+                <h2>Tarea guardada exitosamente</h2>
+
+                <p>
+                    Tu nueva tarea se ha registrado correctamente.
+                </p>
+
+                <button id="btnAceptar" class="btn-primary">
+                    Aceptar
+                </button>
 
             </div>
+
+            
+             
+
         </div>
 
+        
+        </div>
 
-        <script>
+        <div id="modalEliminar" class="modal">
 
-            const modal = document.getElementById("modalNuevaTarea");
-            const abrir = document.getElementById("abrirModal");
-            const cerrar = document.querySelector(".cerrar");
+            <div class="modal-contenido">
 
-            abrir.addEventListener("click", () => {
-                modal.style.display = "flex";
-            });
+                <h2>Eliminar tarea</h2>
 
-            cerrar.addEventListener("click", () => {
+                <p>
+                    ¿Estás seguro de que deseas eliminar esta tarea?
+                </p>
+
+                <p>
+                    Esta acción no se puede deshacer.
+                </p>
+
+                <div class="form-buttons">
+
+                    <button id="cancelarEliminar"
+                        class="btn-secondary">
+                        Cancelar
+                    </button>
+
+                    <button id="confirmarEliminar"
+                        class="btn-primary">
+                        Eliminar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+        
+    <script>
+
+/* ==========================
+   MODAL AGREGAR TAREA
+========================== */
+
+    const modal = document.getElementById("modalNuevaTarea");
+    const abrir = document.getElementById("abrirModal");
+    const cerrar = document.querySelector(".cerrar");
+    const formulario = document.getElementById("formTarea");
+
+    abrir.addEventListener("click", () => {
+
+        document.querySelector(".modal-contenido h2").textContent =
+        "Agregar nueva tarea";
+
+        modal.style.display = "flex";
+
+    });
+
+    cerrar.addEventListener("click", () => {
+
+        modal.style.display = "none";
+
+    });
+
+    window.addEventListener("click", (e) => {
+
+        if (e.target === modal) {
+
+            modal.style.display = "none";
+
+        }
+
+    });
+
+
+    /* ==========================
+    GUARDAR TAREA
+    ========================== */
+
+    formulario.addEventListener("submit", function(e){
+
+        e.preventDefault();
+
+        document.querySelector(".modal-contenido").innerHTML = `
+
+            <div style="text-align:center;padding:30px;">
+
+                <div style="
+                    width:60px;
+                    height:60px;
+                    border-radius:50%;
+                    border:2px solid #2563eb;
+                    margin:0 auto 20px auto;
+                    display:flex;
+                    justify-content:center;
+                    align-items:center;
+                    color:#2563eb;
+                    font-size:28px;
+                    font-weight:bold;
+                ">
+                    ✓
+                </div>
+
+                <h2>Tarea guardada exitosamente</h2>
+
+                <p style="margin:15px 0;color:#6b7280;">
+                    Tu nueva tarea se ha registrado correctamente.
+                </p>
+
+                <button id="btnAceptar" class="btn-primary">
+                    Aceptar
+                </button>
+
+            </div>
+
+        `;
+
+        document
+            .getElementById("btnAceptar")
+            .addEventListener("click", () => {
+
                 modal.style.display = "none";
+
+                location.reload();
+
             });
 
-            window.addEventListener("click", (e) => {
-                if(e.target === modal){
-                    modal.style.display = "none";
-                }
-            });
+    });
 
-    </script>
+
+    /* ==========================
+    EDITAR TAREA
+    ========================== */
+
+    const editarConsulta =
+        document.getElementById("editarConsulta");
+
+    editarConsulta.addEventListener("click", function(e){
+
+        e.preventDefault();
+
+        modal.style.display = "flex";
+
+        document.querySelector(".modal-contenido h2").textContent =
+        "Editar tarea";
+
+    });
+
+
+    /* ==========================
+    ELIMINAR TAREA
+    ========================== */
+
+    const modalEliminar =
+        document.getElementById("modalEliminar");
+
+    const btnEliminar =
+        document.getElementById("btnEliminarConsulta");
+
+    const cancelarEliminar =
+        document.getElementById("cancelarEliminar");
+
+    const confirmarEliminar =
+        document.getElementById("confirmarEliminar");
+
+    const tarea =
+        document.getElementById("tareaConsulta");
+
+
+    btnEliminar.addEventListener("click", function(e){
+
+        e.preventDefault();
+
+        modalEliminar.style.display = "flex";
+
+    });
+
+
+    cancelarEliminar.addEventListener("click", () => {
+
+        modalEliminar.style.display = "none";
+
+    });
+
+
+    confirmarEliminar.addEventListener("click", () => {
+
+        tarea.remove();
+
+        modalEliminar.style.display = "none";
+
+    });
+
+</script>    
+    
 </body>
 </html>

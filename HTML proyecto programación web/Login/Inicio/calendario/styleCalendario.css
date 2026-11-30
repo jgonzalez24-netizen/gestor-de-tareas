@@ -313,3 +313,63 @@ nav a.active{
     padding:6px;
     text-align:center;
 }
+
+.horario-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        80px
+        repeat(5,1fr);
+
+    gap:8px;
+
+}
+
+.dia{
+
+    background:#eef4ff;
+
+    color:#2563eb;
+
+    padding:10px;
+
+    text-align:center;
+
+    font-weight:bold;
+
+    border-radius:8px;
+
+}
+
+.hora{
+
+    font-weight:bold;
+
+    padding:10px;
+
+}
+
+.clase{
+
+    padding:10px;
+
+    border-radius:8px;
+
+    color:white;
+
+    text-align:center;
+
+}
+
+.bd{
+    background:#2563eb;
+}
+
+.redes{
+    background:#ef4444;
+}
+
+.prog{
+    background:#10b981;
+}

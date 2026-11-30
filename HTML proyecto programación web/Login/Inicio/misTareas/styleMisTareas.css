@@ -472,7 +472,7 @@ form{
 /* Ventana */
 .modal-contenido{
     background: white;
-    width: 600px;
+    width: 450px;
     max-width: 90%;
 
     max-height: 80vh;
@@ -527,4 +527,56 @@ form{
 .modal-contenido textarea{
     min-height:80px;
     resize:vertical;
+}
+
+.mensaje-exito{
+    display:none;
+
+    margin-top:15px;
+    padding:12px;
+
+    background:#dcfce7;
+    color:#166534;
+
+    border:1px solid #86efac;
+    border-radius:8px;
+
+    text-align:center;
+    font-weight:600;
+}
+
+.confirmacion{
+    display:none;
+    text-align:center;
+    padding:20px;
+}
+
+.icono-check{
+    width:50px;
+    height:50px;
+
+    margin:auto;
+    margin-bottom:20px;
+
+    border-radius:50%;
+
+    background:#eef4ff;
+    color:#2563eb;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:24px;
+    font-weight:bold;
+}
+
+.confirmacion h2{
+    color:#1f2937;
+    margin-bottom:10px;
+}
+
+.confirmacion p{
+    color:#6b7280;
+    margin-bottom:20px;
 }
