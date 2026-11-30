@@ -7,178 +7,291 @@
 </head>
 <body>
 
-<div class="container">
+    
+    <div class="container">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <h2 class="logo">EduTask</h2>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2 class="logo">EduTask</h2>
 
-        <nav>
-            <a href="../inicio.html">Inicio</a>
-            <a href="../clases/clases.html">Clases</a>
-            <a class="active" href="#">Mis tareas</a>
-            <a href="../configuacion/configuracion.html">Configuración</a>
-            <a href="../calendario/calendario.html">Calendario</a>
-            <a href="../progresoAcademico/progresoAcademico.html">Progreso académico</a>
-        </nav>
+            <nav>
+                <a href="../inicio.html">Inicio</a>
+                <a href="../clases/clases.html">Clases</a>
+                <a class="active" href="#">Mis tareas</a>
+                <a href="../configuacion/configuracion.html">Configuración</a>
+                <a href="../calendario/calendario.html">Calendario</a>
+                <a href="../progresoAcademico/progresoAcademico.html">Progreso académico</a>
+            </nav>
 
-        <div class="semester">
-            <h4>Semestre actual</h4>
-            <p>Agosto - diciembre 2026</p>
-            <span>4 materias</span>
-        </div>
-
-        <a href="../../Login.html" class="logout">Cerrar sesión</a>
-    </aside>
-
-    <!-- Main -->
-    <main class="main-content">
-
-        <header class="topbar">
-            <span>Miércoles 7 de octubre de 2026</span>
-            <span><strong>Estudiante:</strong> Jesús Alberto</span>
-        </header>
-
-        <section class="page-header">
-            <div>
-                <h1>Mis tareas</h1>
-                <p>8 tareas registradas · 4 por completar · 4 completadas</p>
+            <div class="semester">
+                <h4>Semestre actual</h4>
+                <p>Agosto - diciembre 2026</p>
+                <span>4 materias</span>
             </div>
-            <button type="button" class="btn-add">+ Agregar tarea</button>
-        </section>
 
-        <section class="tasks-layout">
+            <a href="../../Login.html" class="logout">Cerrar sesión</a>
+        </aside>
 
-            <div class="tasks-left">
-                <div class="card filters">
-                    <input type="text" placeholder="Buscar por nombre o descripción">
+        <!-- Main -->
+        <main class="main-content">
 
-                    <div class="filters-row">
-                        <div class="filter-group">
-                            <label>Materia</label>
-                            <select>
-                                <option>Todas</option>
-                            </select>
-                        </div>
+            <header class="topbar">
+                <span>Miércoles 7 de octubre de 2026</span>
+                <span><strong>Estudiante:</strong> Jesús Alberto</span>
+            </header>
 
-                        <div class="filter-group">
-                            <label>Prioridad</label>
-                            <select>
-                                <option>Todas</option>
-                            </select>
-                        </div>
-
-                        <div class="filter-group">
-                            <label>Fecha</label>
-                            <select>
-                                <option>Octubre 2026</option>
-                            </select>
-                        </div>
-                    </div>
+            <section class="page-header">
+                <div>
+                    <h1>Mis tareas</h1>
+                    <p>8 tareas registradas · 4 por completar · 4 completadas</p>
                 </div>
 
-                <div class="card task-list-card">
-                    <div class="list-header">
-                        <h3>Mis tareas · 8 registradas</h3>
+                <button type="button" class="btn-add" class="modal" class="modal-contenido" id="abrirModal">+ Agregar tarea</button>
+            </section>
+
+            <section class="tasks-layout">
+
+                <div class="tasks-left">
+                    <div class="card filters">
+                        <input type="text" placeholder="Buscar por nombre o descripción">
+
+                        <div class="filters-row">
+                            <div class="filter-group">
+                                <label>Materia</label>
+                                <select>
+                                    <option>Todas</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label>Prioridad</label>
+                                <select>
+                                    <option>Todas</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label>Fecha</label>
+                                <select>
+                                    <option>Octubre 2026</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="task-item">
-                        <div class="task-info">
-                            <input type="checkbox">
-                            <div>
-                                <h4>Consultas SQL</h4>
-                                <p>Base de Datos · 07 oct · 23:59</p>
-                                <div class="task-meta">
-                                    <span class="badge priority-high">Prioridad: Alta</span>
-                                    <span class="badge status-progress">En curso</span>
+                    <div class="card task-list-card">
+                        <div class="list-header">
+                            <h3>Mis tareas · 8 registradas</h3>
+                        </div>
+
+                        <div class="task-item">
+                            <div class="task-info">
+                                <input type="checkbox">
+                                <div>
+                                    <h4>Consultas SQL</h4>
+                                    <p>Base de Datos · 07 oct · 23:59</p>
+                                    <div class="task-meta">
+                                        <span class="badge priority-high">Prioridad: Alta</span>
+                                        <span class="badge status-progress">En curso</span>
+                                    </div>
                                 </div>
                             </div>
+
+                            <div class="task-actions">
+                                <a href="#" class="action-edit">Editar</a>
+                                <a href="#" class="action-delete">Eliminar</a>
+                            </div>
                         </div>
 
-                        <div class="task-actions">
-                            <a href="#" class="action-edit">Editar</a>
-                            <a href="#" class="action-delete">Eliminar</a>
+                        <div class="list-footer">
+                            Mostrando 1 de 8 tareas · 4 por completar · 4 completadas
                         </div>
-                    </div>
-
-                    <div class="list-footer">
-                        Mostrando 1 de 8 tareas · 4 por completar · 4 completadas
                     </div>
                 </div>
-            </div>
 
-            <div class="tasks-right">
-                <div class="card">
-                    <h3>Crear o editar tarea</h3>
+                <div class="tasks-right">
+                    <div class="card">
+                        <h3>Crear o editar tarea</h3>
 
-                    <form>
-                        <div class="form-group">
-                            <label>Nombre *</label>
-                            <input type="text" placeholder="Ej. Consultas SQL">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Descripción *</label>
-                            <textarea placeholder="Describe los detalles de la tarea"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Materia *</label>
-                            <select>
-                                <option>Base de Datos</option>
-                            </select>
-                        </div>
-
-                        <div class="double-field">
+                        <form>
                             <div class="form-group">
-                                <label>Fecha de entrega *</label>
-                                <input type="date">
+                                <label>Nombre *</label>
+                                <input type="text" placeholder="Ej. Consultas SQL">
                             </div>
 
                             <div class="form-group">
-                                <label>Hora de entrega *</label>
-                                <input type="time">
+                                <label>Descripción *</label>
+                                <textarea placeholder="Describe los detalles de la tarea"></textarea>
                             </div>
-                        </div>
 
-                        <div class="double-field">
                             <div class="form-group">
-                                <label>Prioridad *</label>
+                                <label>Materia *</label>
                                 <select>
-                                    <option>Alta</option>
+                                    <option>Base de Datos</option>
                                 </select>
                             </div>
 
+                            <div class="double-field">
+                                <div class="form-group">
+                                    <label>Fecha de entrega *</label>
+                                    <input type="date">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Hora de entrega *</label>
+                                    <input type="time">
+                                </div>
+                            </div>
+
+                            <div class="double-field">
+                                <div class="form-group">
+                                    <label>Prioridad *</label>
+                                    <select>
+                                        <option>Alta</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Estado *</label>
+                                    <select>
+                                        <option>En curso</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div class="form-group">
-                                <label>Estado *</label>
+                                <label>Recordatorio *</label>
                                 <select>
-                                    <option>En curso</option>
+                                    <option>Sin recordatorio</option>
+                                    <option>1 hora antes</option>
+                                    <option>1 día antes</option>
                                 </select>
                             </div>
-                        </div>
 
-                        <div class="form-group">
-                            <label>Recordatorio *</label>
-                            <select>
-                                <option>Sin recordatorio</option>
-                                <option>1 hora antes</option>
-                                <option>1 día antes</option>
-                            </select>
-                        </div>
+                            <div class="form-buttons">
+                                <button type="button" class="btn-secondary">Cancelar</button>
+                                <button type="submit" class="btn-primary">Guardar tarea</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-                        <div class="form-buttons">
-                            <button type="button" class="btn-secondary">Cancelar</button>
-                            <button type="submit" class="btn-primary">Guardar tarea</button>
-                        </div>
-                    </form>
+            </section>
+
+        </main>
+
+    </div>
+
+        <!-- Ventana de agregar tareas -->
+        <div id="modalNuevaTarea" class="modal">
+            <div class="modal-contenido">
+
+                <span class="cerrar">&times;</span>
+
+                <h2>Agregar nueva tarea</h2>
+
+       <form>
+
+            <div class="form-group">
+                <label>Nombre *</label>
+                <input type="text" placeholder="Nombre de la tarea">
+            </div>
+
+            <div class="form-group">
+                <label>Descripción *</label>
+                <textarea placeholder="Describe tu tarea"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Materia *</label>
+                <select>
+                    <option>Selecciona una materia</option>
+                </select>
+            </div>
+
+            <div class="double-field">
+
+                <div class="form-group">
+                    <label>Fecha de entrega *</label>
+                    <input type="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Hora *</label>
+                    <input type="time">
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Prioridad *</label>
+
+                <div style="display:flex; gap:20px;">
+
+                    <label>
+                        <input type="radio" name="prioridad">
+                        Baja
+                    </label>
+
+                    <label>
+                        <input type="radio" name="prioridad">
+                        Media
+                    </label>
+
+                    <label>
+                        <input type="radio" name="prioridad">
+                        Alta
+                    </label>
+
                 </div>
             </div>
 
-        </section>
+            <div class="form-group">
+                <label>Recordatorio</label>
 
-    </main>
+                <select>
+                    <option>Selecciona un recordatorio</option>
+                    <option>1 hora antes</option>
+                    <option>1 día antes</option>
+                </select>
+            </div>
 
-</div>
+            <div class="form-buttons">
+                <button type="button" class="btn-secondary">
+                    Cancelar
+                </button>
 
+                <button type="submit" class="btn-primary">
+                    Guardar tarea
+                </button>
+            </div>
+
+        </form>
+
+            </div>
+        </div>
+
+
+        <script>
+
+            const modal = document.getElementById("modalNuevaTarea");
+            const abrir = document.getElementById("abrirModal");
+            const cerrar = document.querySelector(".cerrar");
+
+            abrir.addEventListener("click", () => {
+                modal.style.display = "flex";
+            });
+
+            cerrar.addEventListener("click", () => {
+                modal.style.display = "none";
+            });
+
+            window.addEventListener("click", (e) => {
+                if(e.target === modal){
+                    modal.style.display = "none";
+                }
+            });
+
+    </script>
 </body>
 </html>
