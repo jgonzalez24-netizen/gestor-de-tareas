@@ -24,7 +24,7 @@ El modelo relacional está compuesto por **7 tablas** con integridad referencial
 
 ### Diagrama Entidad-Relación
 
-![Diagrama Entidad-Relación de EduTask](DiagramaEdutask.png)
+![Diagrama Entidad-Relación de EduTask](DiagramaEdutask.png.png)
 
 ## Credenciales de Acceso (Usuario de Prueba)
 
