@@ -373,3 +373,13 @@ nav a.active{
 .prog{
     background:#10b981;
 }
+
+.horario-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:0;
+}
+
+.horario-grid .day{
+    min-height:220px;
+}

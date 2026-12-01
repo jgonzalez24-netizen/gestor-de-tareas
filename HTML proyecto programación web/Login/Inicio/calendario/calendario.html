@@ -68,8 +68,8 @@
             </div>
 
             <div class="right">
-                <button class="active-view">Mes</button>
-                <button>Semana</button>
+                <button id="btnMes" class="active-view">Mes</button>
+                <button id="btnSemana">Semana</button>
             </div>
 
         </section>
@@ -99,8 +99,173 @@
 
         </section>
 
+
+        <div id="vistaMes">
         <!-- Calendario -->
-        <section class="calendar">
+            <section class="calendar">
+
+                <div class="weekday">Lunes</div>
+                <div class="weekday">Martes</div>
+                <div class="weekday">Miércoles</div>
+                <div class="weekday">Jueves</div>
+                <div class="weekday">Viernes</div>
+                <div class="weekday">Sábado</div>
+                <div class="weekday">Domingo</div>
+
+                <!-- Semana 1 -->
+                <div class="day muted">28</div>
+                <div class="day muted">29</div>
+                <div class="day muted">30</div>
+
+                <div class="day">
+                    <span class="number">1</span>
+                    <div class="task task-completed">
+                        <span class="task-title">Alfabetos y lenguajes</span>
+                        <span class="task-meta">23:59 · Completada</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">2</span>
+                    <div class="task task-completed">
+                        <span class="task-title">Práctica de funciones</span>
+                        <span class="task-meta">23:59 · Completada</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">3</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <div class="day">
+                    <span class="number">4</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <!-- Semana 2 -->
+                <div class="day">
+                    <span class="number">5</span>
+                    <div class="task task-completed">
+                        <span class="task-title">Modelo entidad-relación</span>
+                        <span class="task-meta">23:59 · Completada</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">6</span>
+                    <div class="task task-completed">
+                        <span class="task-title">Modelo OSI</span>
+                        <span class="task-meta">23:59 · Completada</span>
+                    </div>
+                </div>
+
+                <div class="day active-day">
+                    <div class="day-header">
+                        <span class="number">7</span>
+                        <span class="today-badge">Hoy</span>
+                    </div>
+                    <div class="task task-progress">
+                        <span class="task-title">Consultas SQL</span>
+                        <span class="task-meta">23:59 · En curso</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">8</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <div class="day">
+                    <span class="number">9</span>
+                    <div class="task task-pending">
+                        <span class="task-title">Práctica de subnetting</span>
+                        <span class="task-meta">23:59 · Pendiente</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">10</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <div class="day">
+                    <span class="number">11</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <!-- Semana 3 -->
+                <div class="day">
+                    <span class="number">12</span>
+                    <div class="task task-pending">
+                        <span class="task-title">Ejercicios de recursión</span>
+                        <span class="task-meta">23:59 · Pendiente</span>
+                    </div>
+                </div>
+
+                <div class="day">
+                    <span class="number">13</span>
+                    <div class="no-tasks">Sin entregas</div>
+                </div>
+
+                <div class="day">
+                    <span class="number">14</span>
+                    <div class="task task-pending">
+                        <span class="task-title">Autómatas finitos</span>
+                        <span class="task-meta">23:59 · Pendiente</span>
+                    </div>
+                </div>
+
+                <div class="day"><span class="number">15</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">16</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">17</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">18</span><div class="no-tasks">Sin entregas</div></div>
+
+                <!-- Semana 4 -->
+                <div class="day"><span class="number">19</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">20</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">21</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">22</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">23</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">24</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">25</span><div class="no-tasks">Sin entregas</div></div>
+
+                <!-- Semana 5 -->
+                <div class="day"><span class="number">26</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">27</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">28</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">29</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">30</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day"><span class="number">31</span><div class="no-tasks">Sin entregas</div></div>
+                <div class="day muted">1</div>
+
+            </section>
+
+            <!-- Footer -->
+            <section class="pending">
+
+                <div>
+                    <strong>Hoy: Consultas SQL - Base de Datos</strong>
+                    <p>
+                        Próximas entregas:
+                        09 oct · Práctica de subnetting |
+                        12 oct · Ejercicios de recursión |
+                        14 oct · Autómatas finitos
+                    </p>
+                </div>
+
+                <span>07 oct · 23:59 · En curso</span>
+
+            </section>
+        </div>
+
+        <div id="vistaSemana" style="display:none;">
+
+    <section class="card horario-semanal">
+
+        <h2>Semana del 5 al 11 de octubre</h2>
+
+        <div class="horario-grid">
 
             <div class="weekday">Lunes</div>
             <div class="weekday">Martes</div>
@@ -110,62 +275,24 @@
             <div class="weekday">Sábado</div>
             <div class="weekday">Domingo</div>
 
-            <!-- Semana 1 -->
-            <div class="day muted">28</div>
-            <div class="day muted">29</div>
-            <div class="day muted">30</div>
-
-            <div class="day">
-                <span class="number">1</span>
-                <div class="task task-completed">
-                    <span class="task-title">Alfabetos y lenguajes</span>
-                    <span class="task-meta">23:59 · Completada</span>
-                </div>
-            </div>
-
-            <div class="day">
-                <span class="number">2</span>
-                <div class="task task-completed">
-                    <span class="task-title">Práctica de funciones</span>
-                    <span class="task-meta">23:59 · Completada</span>
-                </div>
-            </div>
-
-            <div class="day">
-                <span class="number">3</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
-
-            <div class="day">
-                <span class="number">4</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
-
-            <!-- Semana 2 -->
             <div class="day">
                 <span class="number">5</span>
                 <div class="task task-completed">
-                    <span class="task-title">Modelo entidad-relación</span>
-                    <span class="task-meta">23:59 · Completada</span>
+                    Modelo entidad-relación
                 </div>
             </div>
 
             <div class="day">
                 <span class="number">6</span>
                 <div class="task task-completed">
-                    <span class="task-title">Modelo OSI</span>
-                    <span class="task-meta">23:59 · Completada</span>
+                    Modelo OSI
                 </div>
             </div>
 
             <div class="day active-day">
-                <div class="day-header">
-                    <span class="number">7</span>
-                    <span class="today-badge">Hoy</span>
-                </div>
+                <span class="number">7</span>
                 <div class="task task-progress">
-                    <span class="task-title">Consultas SQL</span>
-                    <span class="task-meta">23:59 · En curso</span>
+                    Consultas SQL
                 </div>
             </div>
 
@@ -177,8 +304,7 @@
             <div class="day">
                 <span class="number">9</span>
                 <div class="task task-pending">
-                    <span class="task-title">Práctica de subnetting</span>
-                    <span class="task-meta">23:59 · Pendiente</span>
+                    Práctica de subnetting
                 </div>
             </div>
 
@@ -192,117 +318,49 @@
                 <div class="no-tasks">Sin entregas</div>
             </div>
 
-            <!-- Semana 3 -->
-            <div class="day">
-                <span class="number">12</span>
-                <div class="task task-pending">
-                    <span class="task-title">Ejercicios de recursión</span>
-                    <span class="task-meta">23:59 · Pendiente</span>
-                </div>
-            </div>
+        </div>
 
-            <div class="day">
-                <span class="number">13</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
 
-            <div class="day">
-                <span class="number">14</span>
-                <div class="task task-pending">
-                    <span class="task-title">Autómatas finitos</span>
-                    <span class="task-meta">23:59 · Pendiente</span>
-                </div>
-            </div>
 
-            <div class="day"><span class="number">15</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">16</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">17</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">18</span><div class="no-tasks">Sin entregas</div></div>
+</div>
+</section>
 
-            <!-- Semana 4 -->
-            <div class="day"><span class="number">19</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">20</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">21</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">22</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">23</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">24</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">25</span><div class="no-tasks">Sin entregas</div></div>
 
-            <!-- Semana 5 -->
-            <div class="day"><span class="number">26</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">27</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">28</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">29</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">30</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day"><span class="number">31</span><div class="no-tasks">Sin entregas</div></div>
-            <div class="day muted">1</div>
-
-        </section>
-
-        <!-- Footer -->
-        <section class="pending">
-
-            <div>
-                <strong>Hoy: Consultas SQL - Base de Datos</strong>
-                <p>
-                    Próximas entregas:
-                    09 oct · Práctica de subnetting |
-                    12 oct · Ejercicios de recursión |
-                    14 oct · Autómatas finitos
-                </p>
-            </div>
-
-            <span>07 oct · 23:59 · En curso</span>
-
-        </section>
 
     </main>
 
 </div>
 
-<section class="card horario-semanal">
 
-    <h2>Horario semanal</h2>
+<script>
 
-    <div class="horario-grid">
+const btnMes = document.getElementById("btnMes");
+const btnSemana = document.getElementById("btnSemana");
 
-        <div class="hora"></div>
-        <div class="dia">Lunes</div>
-        <div class="dia">Martes</div>
-        <div class="dia">Miércoles</div>
-        <div class="dia">Jueves</div>
-        <div class="dia">Viernes</div>
+const vistaMes = document.getElementById("vistaMes");
+const vistaSemana = document.getElementById("vistaSemana");
 
-        <div class="hora">08:00</div>
-        <div class="clase bd">
-            Base de Datos
-        </div>
-        <div></div>
-        <div class="clase bd">
-            Base de Datos
-        </div>
-        <div></div>
-        <div></div>
+btnMes.addEventListener("click", () => {
 
-        <div class="hora">10:00</div>
-        <div class="clase prog">
-            Programación
-        </div>
-        <div class="clase redes">
-            Redes
-        </div>
-        <div></div>
-        <div class="clase redes">
-            Redes
-        </div>
-        <div class="clase prog">
-            Programación
-        </div>
+    vistaMes.style.display = "block";
+    vistaSemana.style.display = "none";
 
-    </div>
+    btnMes.classList.add("active-view");
+    btnSemana.classList.remove("active-view");
 
-</section>
+});
 
+btnSemana.addEventListener("click", () => {
+
+    vistaMes.style.display = "none";
+    vistaSemana.style.display = "block";
+
+    btnSemana.classList.add("active-view");
+    btnMes.classList.remove("active-view");
+
+});
+
+</script>
 
 </body>
 </html>
