@@ -1,3 +1,106 @@
+<?php
+require_once __DIR__ . "/../../sesion.php";
+require_once __DIR__ . "/../../conexion.php";
+
+$idUsuario = (int) $_SESSION["id_usuario"];
+$nombreEstudiante = htmlspecialchars($_SESSION["nombres"] ?? "", ENT_QUOTES, "UTF-8");
+
+function h($valor)
+{
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
+}
+
+$sqlMaterias = "SELECT id_materia, nombre FROM materia WHERE id_usuario = ? ORDER BY nombre";
+$stmtMaterias = mysqli_prepare($conn, $sqlMaterias);
+mysqli_stmt_bind_param($stmtMaterias, "i", $idUsuario);
+mysqli_stmt_execute($stmtMaterias);
+$resultadoMaterias = mysqli_stmt_get_result($stmtMaterias);
+
+$materias = [];
+while ($materia = mysqli_fetch_assoc($resultadoMaterias)) {
+    $materias[] = $materia;
+}
+mysqli_stmt_close($stmtMaterias);
+
+$buscar = trim($_GET["buscar"] ?? "");
+$filtroMateria = $_GET["materia"] ?? "";
+$filtroPrioridad = $_GET["prioridad"] ?? "";
+$filtroFecha = $_GET["fecha"] ?? "";
+
+$sql = "
+    SELECT t.id_tarea, t.id_materia, t.nombre, t.descripcion,
+           t.fecha_entrega, t.hora_entrega, t.prioridad, t.estado,
+           m.nombre AS nombre_materia,
+           r.anticipacion_minutos
+    FROM tarea AS t
+    LEFT JOIN materia AS m ON m.id_materia = t.id_materia
+    LEFT JOIN recordatorio AS r ON r.id_tarea = t.id_tarea AND r.activo = 1
+    WHERE t.id_usuario = ?
+";
+$tipos = "i";
+$parametros = [$idUsuario];
+
+if ($buscar !== "") {
+    $sql .= " AND (t.nombre LIKE ? OR t.descripcion LIKE ?)";
+    $tipos .= "ss";
+    $parametros[] = "%" . $buscar . "%";
+    $parametros[] = "%" . $buscar . "%";
+}
+
+if ($filtroMateria !== "" && ctype_digit((string) $filtroMateria)) {
+    $sql .= " AND t.id_materia = ?";
+    $tipos .= "i";
+    $parametros[] = (int) $filtroMateria;
+}
+
+$prioridadesPermitidas = ["baja", "media", "alta", "urgente"];
+if (in_array($filtroPrioridad, $prioridadesPermitidas, true)) {
+    $sql .= " AND t.prioridad = ?";
+    $tipos .= "s";
+    $parametros[] = $filtroPrioridad;
+}
+
+if ($filtroFecha !== "" && preg_match('/^\d{4}-\d{2}$/', $filtroFecha)) {
+    $sql .= " AND DATE_FORMAT(t.fecha_entrega, '%Y-%m') = ?";
+    $tipos .= "s";
+    $parametros[] = $filtroFecha;
+}
+
+$sql .= " ORDER BY t.fecha_entrega ASC, t.hora_entrega ASC";
+
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, $tipos, ...$parametros);
+mysqli_stmt_execute($stmt);
+$resultadoTareas = mysqli_stmt_get_result($stmt);
+
+$tareas = [];
+while ($tarea = mysqli_fetch_assoc($resultadoTareas)) {
+    $tareas[] = $tarea;
+}
+mysqli_stmt_close($stmt);
+
+$tareaEdicion = null;
+$idEdicion = filter_input(INPUT_GET, "editar", FILTER_VALIDATE_INT);
+
+if ($idEdicion) {
+    $sqlEdicion = "
+        SELECT t.*, r.anticipacion_minutos
+        FROM tarea AS t
+        LEFT JOIN recordatorio AS r
+            ON r.id_tarea = t.id_tarea AND r.activo = 1
+        WHERE t.id_tarea = ? AND t.id_usuario = ?
+        LIMIT 1
+    ";
+    $stmtEdicion = mysqli_prepare($conn, $sqlEdicion);
+    mysqli_stmt_bind_param($stmtEdicion, "ii", $idEdicion, $idUsuario);
+    mysqli_stmt_execute($stmtEdicion);
+    $resultadoEdicion = mysqli_stmt_get_result($stmtEdicion);
+    $tareaEdicion = mysqli_fetch_assoc($resultadoEdicion);
+    mysqli_stmt_close($stmtEdicion);
+}
+
+$conteo = count($tareas);
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,482 +110,337 @@
 </head>
 <body>
 
-    
-    <div class="container">
+<div class="container">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <h2 class="logo">EduTask</h2>
+    <aside class="sidebar">
+        <h2 class="logo">EduTask</h2>
 
-            <nav>
+        <nav>
             <a href="../inicio.php">Inicio</a>
             <a href="../clases/clases.php">Clases</a>
-            <a href="../misTareas/misTareas.php">Mis tareas</a>
+            <a class="active" href="misTareas.php">Mis tareas</a>
             <a href="../configuacion/configuracion.php">Configuración</a>
             <a href="../calendario/calendario.php">Calendario</a>
             <a href="../progresoAcademico/progresoAcademico.php">Progreso académico</a>
-            </nav>
+        </nav>
 
-            <div class="semester">
-                <h4>Semestre actual</h4>
-                <p>Agosto - diciembre 2026</p>
-                <span>4 materias</span>
+        <div class="semester">
+            <h4>Semestre actual</h4>
+            <p>Agosto - diciembre 2026</p>
+            <span><?= count($materias) ?> materias</span>
+        </div>
+
+        <a href="../../salir.php" class="logout">Cerrar sesión</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span>Miércoles 7 de octubre de 2026</span>
+            <span><strong>Estudiante:</strong> <?= $nombreEstudiante ?></span>
+        </header>
+
+        <section class="page-header">
+            <div>
+                <h1>Mis tareas</h1>
+                <p><?= $conteo ?> tareas encontradas</p>
             </div>
+            <button type="button" class="btn-add" id="abrirModal">+ Agregar tarea</button>
+        </section>
 
-            <a href="../../salir.php" class="logout">Cerrar sesión</a>
-        </aside>
+        <section class="tasks-layout">
 
-        <!-- Main -->
-        <main class="main-content">
-
-            <header class="topbar">
-                <span>Miércoles 7 de octubre de 2026</span>
-                <span><strong>Estudiante:</strong> Jesús Alberto</span>
-            </header>
-
-            <section class="page-header">
-                <div>
-                    <h1>Mis tareas</h1>
-                    <p>8 tareas registradas · 4 por completar · 4 completadas</p>
-                </div>
-
-                <button type="button" class="btn-add" id="abrirModal">+ Agregar tarea</button>
-            </section>
-
-            <section class="tasks-layout">
-
-                <div class="tasks-left">
-                    <div class="card filters">
-                        <input type="text" placeholder="Buscar por nombre o descripción">
+            <div class="tasks-left">
+                <div class="card filters">
+                    <form method="GET" action="misTareas.php">
+                        <input
+                            type="text"
+                            name="buscar"
+                            placeholder="Buscar por nombre o descripción"
+                            value="<?= h($buscar) ?>">
 
                         <div class="filters-row">
                             <div class="filter-group">
-                                <label>Materia</label>
-                                <select>
-                                    <option>Todas</option>
+                                <label for="filtroMateria">Materia</label>
+                                <select id="filtroMateria" name="materia">
+                                    <option value="">Todas</option>
+                                    <?php foreach ($materias as $materia): ?>
+                                        <option value="<?= (int) $materia["id_materia"] ?>"
+                                            <?= (string) $filtroMateria === (string) $materia["id_materia"] ? "selected" : "" ?>>
+                                            <?= h($materia["nombre"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
                             <div class="filter-group">
-                                <label>Prioridad</label>
-                                <select>
-                                    <option>Todas</option>
+                                <label for="filtroPrioridad">Prioridad</label>
+                                <select id="filtroPrioridad" name="prioridad">
+                                    <option value="">Todas</option>
+                                    <?php foreach (["baja", "media", "alta", "urgente"] as $prioridad): ?>
+                                        <option value="<?= $prioridad ?>" <?= $filtroPrioridad === $prioridad ? "selected" : "" ?>>
+                                            <?= ucfirst($prioridad) ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
                             <div class="filter-group">
-                                <label>Fecha</label>
-                                <select>
-                                    <option>Octubre 2026</option>
-                                </select>
+                                <label for="filtroFecha">Fecha</label>
+                                <input type="month" id="filtroFecha" name="fecha" value="<?= h($filtroFecha) ?>">
                             </div>
                         </div>
+
+                        <button type="submit" class="btn-primary">Filtrar</button>
+                        <a href="misTareas.php">Limpiar filtros</a>
+                    </form>
+                </div>
+
+                <div class="card task-list-card">
+                    <div class="list-header">
+                        <h3>Mis tareas · <?= $conteo ?> encontradas</h3>
                     </div>
 
-                    <div class="card task-list-card">
-                        <div class="list-header">
-                            <h3>Mis tareas · 8 registradas</h3>
-                        </div>
+                    <?php if (!$tareas): ?>
+                        <p>No hay tareas que coincidan con los filtros.</p>
+                    <?php else: ?>
+                        <?php foreach ($tareas as $tarea): ?>
+                            <div class="task-item">
+                                <div class="task-info">
+                                    <form method="POST" action="estado_tarea.php">
+                                        <input type="hidden" name="id_tarea" value="<?= (int) $tarea["id_tarea"] ?>">
+                                        <input
+                                            type="checkbox"
+                                            aria-label="Marcar tarea completada"
+                                            <?= $tarea["estado"] === "completada" ? "checked" : "" ?>
+                                            onchange="this.form.submit()">
+                                    </form>
 
-                        <div class="task-item" id="tareaConsulta">
-                            <div class="task-info">
-                                <input type="checkbox">
-                                <div>
-                                    <h4>Consultas SQL</h4>
-                                    <p>Base de Datos · 07 oct · 23:59</p>
-                                    <div class="task-meta">
-                                        <span class="badge priority-high">Prioridad: Alta</span>
-                                        <span class="badge status-progress">En curso</span>
+                                    <div>
+                                        <h4><?= h($tarea["nombre"]) ?></h4>
+                                        <p>
+                                            <?= h($tarea["nombre_materia"] ?? "Sin materia") ?>
+                                            · <?= h($tarea["fecha_entrega"]) ?>
+                                            <?php if ($tarea["hora_entrega"]): ?>
+                                                · <?= h(substr($tarea["hora_entrega"], 0, 5)) ?>
+                                            <?php endif; ?>
+                                        </p>
+                                        <?php if ($tarea["descripcion"]): ?>
+                                            <p><?= h($tarea["descripcion"]) ?></p>
+                                        <?php endif; ?>
+                                        <div class="task-meta">
+                                            <span class="badge">Prioridad: <?= h(ucfirst($tarea["prioridad"])) ?></span>
+                                            <span class="badge">Estado: <?= h($tarea["estado"]) ?></span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="task-actions">
-                                <a href="#" class="action-edit" id="editarConsulta">Editar</a>
-                                <a href="#" class="action-delete" id="btnEliminarConsulta">Eliminar</a>
+                                <div class="task-actions">
+                                    <a class="action-edit" href="misTareas.php?editar=<?= (int) $tarea["id_tarea"] ?>">Editar</a>
+                                    <form method="POST" action="eliminar_tarea.php" onsubmit="return confirm('¿Eliminar esta tarea?');">
+                                        <input type="hidden" name="id_tarea" value="<?= (int) $tarea["id_tarea"] ?>">
+                                        <button type="submit" class="action-delete">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+
+                    <div class="list-footer">
+                        Mostrando <?= $conteo ?> tareas
+                    </div>
+                </div>
+            </div>
+
+            <div class="tasks-right">
+                <div class="card">
+                    <h3><?= $tareaEdicion ? "Editar tarea" : "Crear o editar tarea" ?></h3>
+
+                    <form method="POST" action="editar_tarea.php">
+                        <input type="hidden" name="id_tarea" value="<?= (int) ($tareaEdicion["id_tarea"] ?? 0) ?>">
+
+                        <div class="form-group">
+                            <label for="panelNombre">Nombre *</label>
+                            <input id="panelNombre" type="text" name="nombre" required value="<?= h($tareaEdicion["nombre"] ?? "") ?>">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="panelDescripcion">Descripción</label>
+                            <textarea id="panelDescripcion" name="descripcion"><?= h($tareaEdicion["descripcion"] ?? "") ?></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="panelMateria">Materia</label>
+                            <select id="panelMateria" name="id_materia">
+                                <option value="">Sin materia</option>
+                                <?php foreach ($materias as $materia): ?>
+                                    <option value="<?= (int) $materia["id_materia"] ?>"
+                                        <?= (string) ($tareaEdicion["id_materia"] ?? "") === (string) $materia["id_materia"] ? "selected" : "" ?>>
+                                        <?= h($materia["nombre"]) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="double-field">
+                            <div class="form-group">
+                                <label for="panelFecha">Fecha de entrega *</label>
+                                <input id="panelFecha" type="date" name="fecha_entrega" required value="<?= h($tareaEdicion["fecha_entrega"] ?? "") ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="panelHora">Hora de entrega</label>
+                                <input id="panelHora" type="time" name="hora_entrega" value="<?= h(isset($tareaEdicion["hora_entrega"]) ? substr($tareaEdicion["hora_entrega"], 0, 5) : "") ?>">
                             </div>
                         </div>
 
-                        <div class="list-footer">
-                            Mostrando 1 de 8 tareas · 4 por completar · 4 completadas
+                        <div class="double-field">
+                            <div class="form-group">
+                                <label for="panelPrioridad">Prioridad</label>
+                                <select id="panelPrioridad" name="prioridad">
+                                    <?php foreach (["baja", "media", "alta", "urgente"] as $prioridad): ?>
+                                        <option value="<?= $prioridad ?>" <?= ($tareaEdicion["prioridad"] ?? "media") === $prioridad ? "selected" : "" ?>>
+                                            <?= ucfirst($prioridad) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="panelEstado">Estado</label>
+                                <select id="panelEstado" name="estado">
+                                    <?php foreach (["pendiente", "en_progreso", "completada", "cancelada"] as $estado): ?>
+                                        <option value="<?= $estado ?>" <?= ($tareaEdicion["estado"] ?? "pendiente") === $estado ? "selected" : "" ?>>
+                                            <?= ucfirst(str_replace("_", " ", $estado)) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
                         </div>
-                    </div>
+
+                        <div class="form-group">
+                            <label for="panelRecordatorio">Recordatorio</label>
+                            <select id="panelRecordatorio" name="recordatorio">
+                                <option value="0">Sin recordatorio</option>
+                                <option value="60" <?= (int) ($tareaEdicion["anticipacion_minutos"] ?? 0) === 60 ? "selected" : "" ?>>1 hora antes</option>
+                                <option value="1440" <?= (int) ($tareaEdicion["anticipacion_minutos"] ?? 0) === 1440 ? "selected" : "" ?>>1 día antes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-buttons">
+                            <button type="reset" class="btn-secondary">Cancelar</button>
+                            <button type="submit" class="btn-primary">Guardar tarea</button>
+                        </div>
+                    </form>
                 </div>
+            </div>
 
-                <div class="tasks-right">
-                    <div class="card">
-                        <h3>Crear o editar tarea</h3>
+        </section>
+    </main>
+</div>
 
-                        <form >
-                            <div class="form-group">
-                                <label>Nombre *</label>
-                                <input type="text" placeholder="Ej. Consultas SQL">
-                            </div>
+<!-- Modal de agregar tarea -->
+<div id="modalNuevaTarea" class="modal">
+    <div class="modal-contenido">
+        <span class="cerrar">&times;</span>
+        <h2>Agregar nueva tarea</h2>
 
-                            <div class="form-group">
-                                <label>Descripción *</label>
-                                <textarea placeholder="Describe los detalles de la tarea"></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Materia *</label>
-                                <select>
-                                    <option>Base de Datos</option>
-                                </select>
-                            </div>
-
-                            <div class="double-field">
-                                <div class="form-group">
-                                    <label>Fecha de entrega *</label>
-                                    <input type="date">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Hora de entrega *</label>
-                                    <input type="time">
-                                </div>
-                            </div>
-
-                            <div class="double-field">
-                                <div class="form-group">
-                                    <label>Prioridad *</label>
-                                    <select>
-                                        <option>Alta</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Estado *</label>
-                                    <select>
-                                        <option>En curso</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Recordatorio *</label>
-                                <select>
-                                    <option>Sin recordatorio</option>
-                                    <option>1 hora antes</option>
-                                    <option>1 día antes</option>
-                                </select>
-                            </div>
-
-                            <div class="form-buttons">
-                                <button type="button" class="btn-secondary">Cancelar</button>
-                                <button type="submit" class="btn-primary">Guardar tarea</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
-        <!-- Ventana de agregar tareas -->
-        <div id="modalNuevaTarea" class="modal">
-            <div class="modal-contenido">
-
-                <span class="cerrar">&times;</span>
-
-                <h2>Agregar nueva tarea</h2>
-
-       <form id="formTarea">
-
+        <form id="formTarea" method="POST" action="agregar_tarea.php">
             <div class="form-group">
-                <label>Nombre *</label>
-                <input type="text" placeholder="Nombre de la tarea">
+                <label for="modalNombre">Nombre *</label>
+                <input id="modalNombre" type="text" name="nombre" required>
             </div>
 
             <div class="form-group">
-                <label>Descripción *</label>
-                <textarea placeholder="Describe tu tarea"></textarea>
+                <label for="modalDescripcion">Descripción</label>
+                <textarea id="modalDescripcion" name="descripcion"></textarea>
             </div>
 
             <div class="form-group">
-                <label>Materia *</label>
-                <select>
-                    <option>Selecciona una materia</option>
+                <label for="modalMateria">Materia</label>
+                <select id="modalMateria" name="id_materia">
+                    <option value="">Sin materia</option>
+                    <?php foreach ($materias as $materia): ?>
+                        <option value="<?= (int) $materia["id_materia"] ?>"><?= h($materia["nombre"]) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
 
             <div class="double-field">
-
                 <div class="form-group">
-                    <label>Fecha de entrega *</label>
-                    <input type="date">
+                    <label for="modalFecha">Fecha de entrega *</label>
+                    <input id="modalFecha" type="date" name="fecha_entrega" required>
                 </div>
-
                 <div class="form-group">
-                    <label>Hora *</label>
-                    <input type="time">
+                    <label for="modalHora">Hora</label>
+                    <input id="modalHora" type="time" name="hora_entrega">
                 </div>
-
             </div>
 
-            <div class="form-group">
-                <label>Prioridad *</label>
-
-                <div style="display:flex; gap:20px;">
-
-                    <label>
-                        <input type="radio" name="prioridad">
-                        Baja
-                    </label>
-
-                    <label>
-                        <input type="radio" name="prioridad">
-                        Media
-                    </label>
-
-                    <label>
-                        <input type="radio" name="prioridad">
-                        Alta
-                    </label>
-
+            <div class="double-field">
+                <div class="form-group">
+                    <label for="modalPrioridad">Prioridad</label>
+                    <select id="modalPrioridad" name="prioridad">
+                        <option value="baja">Baja</option>
+                        <option value="media" selected>Media</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modalEstado">Estado</label>
+                    <select id="modalEstado" name="estado">
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en_progreso">En progreso</option>
+                        <option value="completada">Completada</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Recordatorio</label>
-
-                <select>
-                    <option>Selecciona un recordatorio</option>
-                    <option>1 hora antes</option>
-                    <option>1 día antes</option>
+                <label for="modalRecordatorio">Recordatorio</label>
+                <select id="modalRecordatorio" name="recordatorio">
+                    <option value="0">Sin recordatorio</option>
+                    <option value="60">1 hora antes</option>
+                    <option value="1440">1 día antes</option>
                 </select>
             </div>
 
             <div class="form-buttons">
-                <button type="button" class="btn-secondary">
-                    Cancelar
-                </button>
-
-                <button type="submit" class="btn-primary">
-                    Guardar tarea
-                </button>
+                <button type="button" class="btn-secondary" id="cancelarModal">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar tarea</button>
             </div>
-
-            
-
         </form>
-            <div id="confirmacionGuardado" class="confirmacion">
+    </div>
+</div>
 
-                <div class="icono-check">
-                    ✓
-                </div>
+<script>
+const modal = document.getElementById("modalNuevaTarea");
 
-                <h2>Tarea guardada exitosamente</h2>
+document.getElementById("abrirModal").addEventListener("click", () => {
+    modal.style.display = "flex";
+});
 
-                <p>
-                    Tu nueva tarea se ha registrado correctamente.
-                </p>
+document.querySelector(".cerrar").addEventListener("click", () => {
+    modal.style.display = "none";
+});
 
-                <button id="btnAceptar" class="btn-primary">
-                    Aceptar
-                </button>
+document.getElementById("cancelarModal").addEventListener("click", () => {
+    modal.style.display = "none";
+});
 
-            </div>
-
-            
-             
-
-        </div>
-
-        
-        </div>
-
-        <div id="modalEliminar" class="modal">
-
-            <div class="modal-contenido">
-
-                <h2>Eliminar tarea</h2>
-
-                <p>
-                    ¿Estás seguro de que deseas eliminar esta tarea?
-                </p>
-
-                <p>
-                    Esta acción no se puede deshacer.
-                </p>
-
-                <div class="form-buttons">
-
-                    <button id="cancelarEliminar"
-                        class="btn-secondary">
-                        Cancelar
-                    </button>
-
-                    <button id="confirmarEliminar"
-                        class="btn-primary">
-                        Eliminar
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-        
-    <script>
-
-/* ==========================
-   MODAL AGREGAR TAREA
-========================== */
-
-    const modal = document.getElementById("modalNuevaTarea");
-    const abrir = document.getElementById("abrirModal");
-    const cerrar = document.querySelector(".cerrar");
-    const formulario = document.getElementById("formTarea");
-
-    abrir.addEventListener("click", () => {
-
-        document.querySelector(".modal-contenido h2").textContent =
-        "Agregar nueva tarea";
-
-        modal.style.display = "flex";
-
-    });
-
-    cerrar.addEventListener("click", () => {
-
+window.addEventListener("click", (event) => {
+    if (event.target === modal) {
         modal.style.display = "none";
+    }
+});
 
-    });
+document.querySelectorAll(
+    '#filtroMateria, #filtroPrioridad, #filtroFecha'
+).forEach((control) => {
+    control.addEventListener("change", () => control.form.submit());
+});
+</script>
 
-    window.addEventListener("click", (e) => {
-
-        if (e.target === modal) {
-
-            modal.style.display = "none";
-
-        }
-
-    });
-
-
-    /* ==========================
-    GUARDAR TAREA
-    ========================== */
-
-    formulario.addEventListener("submit", function(e){
-
-        e.preventDefault();
-
-        document.querySelector(".modal-contenido").innerHTML = `
-
-            <div style="text-align:center;padding:30px;">
-
-                <div style="
-                    width:60px;
-                    height:60px;
-                    border-radius:50%;
-                    border:2px solid #2563eb;
-                    margin:0 auto 20px auto;
-                    display:flex;
-                    justify-content:center;
-                    align-items:center;
-                    color:#2563eb;
-                    font-size:28px;
-                    font-weight:bold;
-                ">
-                    ✓
-                </div>
-
-                <h2>Tarea guardada exitosamente</h2>
-
-                <p style="margin:15px 0;color:#6b7280;">
-                    Tu nueva tarea se ha registrado correctamente.
-                </p>
-
-                <button id="btnAceptar" class="btn-primary">
-                    Aceptar
-                </button>
-
-            </div>
-
-        `;
-
-        document
-            .getElementById("btnAceptar")
-            .addEventListener("click", () => {
-
-                modal.style.display = "none";
-
-                location.reload();
-
-            });
-
-    });
-
-
-    /* ==========================
-    EDITAR TAREA
-    ========================== */
-
-    const editarConsulta =
-        document.getElementById("editarConsulta");
-
-    editarConsulta.addEventListener("click", function(e){
-
-        e.preventDefault();
-
-        modal.style.display = "flex";
-
-        document.querySelector(".modal-contenido h2").textContent =
-        "Editar tarea";
-
-    });
-
-
-    /* ==========================
-    ELIMINAR TAREA
-    ========================== */
-
-    const modalEliminar =
-        document.getElementById("modalEliminar");
-
-    const btnEliminar =
-        document.getElementById("btnEliminarConsulta");
-
-    const cancelarEliminar =
-        document.getElementById("cancelarEliminar");
-
-    const confirmarEliminar =
-        document.getElementById("confirmarEliminar");
-
-    const tarea =
-        document.getElementById("tareaConsulta");
-
-
-    btnEliminar.addEventListener("click", function(e){
-
-        e.preventDefault();
-
-        modalEliminar.style.display = "flex";
-
-    });
-
-
-    cancelarEliminar.addEventListener("click", () => {
-
-        modalEliminar.style.display = "none";
-
-    });
-
-
-    confirmarEliminar.addEventListener("click", () => {
-
-        tarea.remove();
-
-        modalEliminar.style.display = "none";
-
-    });
-
-</script>    
-    
 </body>
 </html>
