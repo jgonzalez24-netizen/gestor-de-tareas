@@ -84,10 +84,6 @@ if (!mysqli_stmt_execute($stmt)) {
 $idUsuario = mysqli_insert_id($conn);
 mysqli_stmt_close($stmt);
 
-/*
- * Se crea la fila de preferencias si la tabla solo requiere id_usuario
- * y el resto de sus columnas tienen valores predeterminados o permiten NULL.
- */
 $sqlPreferencias = "INSERT INTO preferencia_usuario (id_usuario) VALUES (?)";
 $stmtPreferencias = mysqli_prepare($conn, $sqlPreferencias);
 

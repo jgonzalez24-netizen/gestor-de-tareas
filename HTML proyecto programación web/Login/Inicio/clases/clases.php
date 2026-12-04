@@ -1,7 +1,90 @@
+<?php
+require_once __DIR__ . "/../../sesion.php";
+require_once __DIR__ . "/../../conexion.php";
+
+$idUsuario = (int) $_SESSION["id_usuario"];
+$nombreEstudiante = htmlspecialchars(
+    $_SESSION["nombres"] ?? "",
+    ENT_QUOTES,
+    "UTF-8"
+);
+
+$sql = "
+    SELECT
+        m.id_materia,
+        m.nombre,
+        m.profesor,
+        m.descripcion,
+        h.id_horario,
+        h.dia_semana,
+        h.hora_inicio,
+        h.hora_fin,
+        h.aula
+    FROM materia AS m
+    LEFT JOIN horario_clase AS h ON h.id_materia = m.id_materia
+    WHERE m.id_usuario = ?
+    ORDER BY m.id_materia, FIELD(
+        h.dia_semana,
+        'lunes', 'martes', 'miercoles', 'jueves',
+        'viernes', 'sabado', 'domingo'
+    ), h.hora_inicio
+";
+
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, "i", $idUsuario);
+mysqli_stmt_execute($stmt);
+$resultado = mysqli_stmt_get_result($stmt);
+
+$materias = [];
+
+while ($fila = mysqli_fetch_assoc($resultado)) {
+    $id = (int) $fila["id_materia"];
+
+    if (!isset($materias[$id])) {
+        $materias[$id] = [
+            "id_materia" => $id,
+            "nombre" => $fila["nombre"],
+            "profesor" => $fila["profesor"],
+            "descripcion" => $fila["descripcion"],
+            "horarios" => []
+        ];
+    }
+
+    if ($fila["id_horario"] !== null) {
+        $materias[$id]["horarios"][] = [
+            "dia_semana" => $fila["dia_semana"],
+            "hora_inicio" => $fila["hora_inicio"],
+            "hora_fin" => $fila["hora_fin"],
+            "aula" => $fila["aula"]
+        ];
+    }
+}
+
+mysqli_stmt_close($stmt);
+
+$materias = array_values($materias);
+$totalMaterias = count($materias);
+
+$dias = [
+    "lunes" => "Lunes",
+    "martes" => "Martes",
+    "miercoles" => "Miércoles",
+    "jueves" => "Jueves",
+    "viernes" => "Viernes",
+    "sabado" => "Sábado",
+    "domingo" => "Domingo"
+];
+
+function h($valor)
+{
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduTask - Clases</title>
     <link rel="stylesheet" href="styleClases.css">
 </head>
@@ -15,7 +98,7 @@
 
         <nav>
             <a href="../inicio.php">Inicio</a>
-            <a href="../clases/clases.php">Clases</a>
+            <a class="active" href="clases.php">Clases</a>
             <a href="../misTareas/misTareas.php">Mis tareas</a>
             <a href="../configuacion/configuracion.php">Configuración</a>
             <a href="../calendario/calendario.php">Calendario</a>
@@ -25,7 +108,7 @@
         <div class="semester">
             <h4>Semestre actual</h4>
             <p>Agosto - diciembre 2026</p>
-            <span>4 materias</span>
+            <span><?= $totalMaterias ?> materias</span>
         </div>
 
         <a href="../../salir.php" class="logout">Cerrar sesión</a>
@@ -35,414 +118,220 @@
 
         <header class="topbar">
             <span>Miércoles 7 de octubre de 2026</span>
-            <span><strong>Estudiante:</strong> Jesús Alberto</span>
+            <span><strong>Estudiante:</strong> <?= $nombreEstudiante ?></span>
         </header>
 
         <section class="page-header">
             <div>
                 <h1>Clases y materias</h1>
-                <p>4 materias registradas · Semestre Agosto - Diciembre 2026</p>
+                <p><?= $totalMaterias ?> materias registradas · Semestre Agosto - Diciembre 2026</p>
             </div>
 
-           <button type="button" class="btn-primary" id="abrirModalMateria">
+            <button type="button" class="btn-primary" id="abrirModalMateria">
                 + Agregar materia
-        </button>
+            </button>
         </section>
 
         <section class="tasks-grid">
+            <?php if ($totalMaterias === 0): ?>
+                <p>Aún no tienes materias registradas.</p>
+            <?php else: ?>
+                <?php foreach ($materias as $materia): ?>
+                    <div class="task-card">
+                        <div class="subject-header">
+                            <h3><?= h($materia["nombre"]) ?></h3>
+                            <span class="badge"><?= count($materia["horarios"]) ?> horarios</span>
+                        </div>
 
-            <div class="task-card" id="materiaBaseDatos">
-                <div class="subject-header">
-                    <h3>Base de Datos</h3>
-                    <span class="badge">2 tareas</span>
-                </div>
-                <p><strong>Docente:</strong> Ing. Carlos Mendoza</p>
-                <p><strong>Horario:</strong> Lun y Mié · 08:00 - 10:00</p>
-                <p><strong>Aula:</strong> Laboratorio 2</p>
+                        <p><strong>Docente:</strong> <?= h($materia["profesor"] ?: "Sin asignar") ?></p>
+                        <p><strong>Descripción:</strong> <?= h($materia["descripcion"] ?: "Sin descripción") ?></p>
 
-                <div class="actions">
-                    <button type="button" class="btn-edit" id="editarBaseDatos">Editar</button>
-                    <button type="button" class="btn-delete" id="btnEliminarBaseDatos">Eliminar</button>
-                </div>
-            </div>
+                        <?php if ($materia["horarios"]): ?>
+                            <?php foreach ($materia["horarios"] as $horario): ?>
+                                <p>
+                                    <strong><?= h($dias[$horario["dia_semana"]] ?? $horario["dia_semana"]) ?>:</strong>
+                                    <?= h(substr($horario["hora_inicio"], 0, 5)) ?> -
+                                    <?= h(substr($horario["hora_fin"], 0, 5)) ?>
+                                    · <?= h($horario["aula"] ?: "Sin aula") ?>
+                                </p>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p><strong>Horario:</strong> Sin horario registrado</p>
+                        <?php endif; ?>
 
-            <div class="task-card" id="materiaBaseDatos">
-                <div class="subject-header">
-                    <h3>Redes</h3>
-                    <span class="badge">2 tareas</span>
-                </div>
-                <p><strong>Docente:</strong> M.C. Laura Navarro</p>
-                <p><strong>Horario:</strong> Mar y Jue · 10:00 - 12:00</p>
-                <p><strong>Aula:</strong> Aula B-14</p>
+                        <div class="actions">
+                            <button
+                                type="button"
+                                class="btn-edit"
+                                onclick="editarMateria(this)"
+                                data-id="<?= $materia["id_materia"] ?>"
+                                data-nombre="<?= h($materia["nombre"]) ?>"
+                                data-profesor="<?= h($materia["profesor"]) ?>"
+                                data-descripcion="<?= h($materia["descripcion"]) ?>"
+                                data-horarios="<?= h(json_encode($materia["horarios"], JSON_UNESCAPED_UNICODE)) ?>">
+                                Editar
+                            </button>
 
-                <div class="actions">
-                    <button type="button" class="btn-edit" id="editarBaseDatos">Editar</button>
-                    <button type="button" class="btn-delete" id="btnEliminarBaseDatos">Eliminar</button>
-                </div>
-            </div>
-
-            <div class="task-card" id="materiaBaseDatos">
-                <div class="subject-header">
-                    <h3>Programación</h3>
-                    <span class="badge">2 tareas</span>
-                </div>
-                <p><strong>Docente:</strong> Ing. Roberto Silva</p>
-                <p><strong>Horario:</strong> Lun y Vie · 10:00 - 12:00</p>
-                <p><strong>Aula:</strong> Laboratorio 4</p>
-
-                <div class="actions">
-                    <button type="button" class="btn-edit" id="editarBaseDatos">Editar</button>
-                    <button type="button" class="btn-delete" id="btnEliminarBaseDatos">Eliminar</button>
-                </div>
-            </div>
-
-            <div class="task-card" id="materiaBaseDatos">
-                <div class="subject-header">
-                    <h3>Autómatas</h3>
-                    <span class="badge">2 tareas</span>
-                </div>
-                <p><strong>Docente:</strong> Dra. Patricia Morales</p>
-                <p><strong>Horario:</strong> Mié y Vie · 12:00 - 14:00</p>
-                <p><strong>Aula:</strong> Aula A-08</p>
-
-                <div class="actions">
-                    <button type="button" class="btn-edit" id="editarBaseDatos">Editar</button>
-                    <button type="button" class="btn-delete" id="btnEliminarBaseDatos">Eliminar</button>
-                </div>
-            </div>
-
+                            <form method="POST" action="eliminar_clases.php" onsubmit="return confirm('¿Eliminar esta materia?');">
+                                <input type="hidden" name="id_materia" value="<?= $materia["id_materia"] ?>">
+                                <button type="submit" class="btn-delete">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </section>
 
         <section class="card weekly-summary">
-
             <h3>Horario semanal</h3>
 
             <div class="week-grid">
+                <?php foreach ($dias as $diaClave => $diaNombre): ?>
+                    <div class="day">
+                        <h4><?= h($diaNombre) ?></h4>
 
-                <div class="day">
-                    <h4>Lunes</h4>
-                    <div class="schedule-item">
-                        <span class="schedule-time">08:00 - 10:00</span>
-                        <span class="schedule-subject">Base de Datos</span>
-                    </div>
-                    <div class="schedule-item">
-                        <span class="schedule-time">10:00 - 12:00</span>
-                        <span class="schedule-subject">Programación</span>
-                    </div>
-                </div>
+                        <?php
+                        $hayHorario = false;
+                        foreach ($materias as $materia):
+                            foreach ($materia["horarios"] as $horario):
+                                if ($horario["dia_semana"] === $diaClave):
+                                    $hayHorario = true;
+                        ?>
+                                    <div class="schedule-item">
+                                        <span class="schedule-time">
+                                            <?= h(substr($horario["hora_inicio"], 0, 5)) ?> -
+                                            <?= h(substr($horario["hora_fin"], 0, 5)) ?>
+                                        </span>
+                                        <span class="schedule-subject"><?= h($materia["nombre"]) ?></span>
+                                        <span><?= h($horario["aula"] ?: "") ?></span>
+                                    </div>
+                        <?php
+                                endif;
+                            endforeach;
+                        endforeach;
 
-                <div class="day">
-                    <h4>Martes</h4>
-                    <div class="schedule-item">
-                        <span class="schedule-time">10:00 - 12:00</span>
-                        <span class="schedule-subject">Redes</span>
+                        if (!$hayHorario):
+                        ?>
+                            <p>Sin clases</p>
+                        <?php endif; ?>
                     </div>
-                </div>
-
-                <div class="day">
-                    <h4>Miércoles</h4>
-                    <div class="schedule-item">
-                        <span class="schedule-time">08:00 - 10:00</span>
-                        <span class="schedule-subject">Base de Datos</span>
-                    </div>
-                    <div class="schedule-item">
-                        <span class="schedule-time">12:00 - 14:00</span>
-                        <span class="schedule-subject">Autómatas</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <h4>Jueves</h4>
-                    <div class="schedule-item">
-                        <span class="schedule-time">10:00 - 12:00</span>
-                        <span class="schedule-subject">Redes</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <h4>Viernes</h4>
-                    <div class="schedule-item">
-                        <span class="schedule-time">10:00 - 12:00</span>
-                        <span class="schedule-subject">Programación</span>
-                    </div>
-                    <div class="schedule-item">
-                        <span class="schedule-time">12:00 - 14:00</span>
-                        <span class="schedule-subject">Autómatas</span>
-                    </div>
-                </div>
-
+                <?php endforeach; ?>
             </div>
-
         </section>
 
     </main>
-
 </div>
 
-<!-- Modal Agregar Materia -->
+<!-- Modal Agregar o editar materia -->
 <div id="modalMateria" class="modal">
-
     <div class="modal-contenido">
-
         <span class="cerrarMateria">&times;</span>
+        <h2 id="tituloModal">Agregar nueva materia</h2>
 
-        <h2>Agregar nueva materia</h2>
-
-        <form id="formMateria">
+        <form id="formMateria" method="POST" action="agregar_clases.php">
+            <input type="hidden" name="id_materia" id="id_materia">
 
             <div class="form-group">
-                <label>Nombre de la materia *</label>
-                <input type="text" placeholder="Ej. Base de Datos">
+                <label for="nombre">Nombre de la materia *</label>
+                <input type="text" name="nombre" id="nombre" required>
             </div>
 
             <div class="form-group">
-                <label>Docente *</label>
-                <input type="text" placeholder="Nombre del docente">
-            </div>
-           
-            <div class="form-group">
-                <label>Descripción *</label>
-                <input type="text" placeholder="Descripción de la calse">
+                <label for="profesor">Docente</label>
+                <input type="text" name="profesor" id="profesor">
             </div>
 
-
             <div class="form-group">
-                <label>Aula o Laboratorio</label>
-                <input type="text" placeholder="Ej. Laboratorio 2">
+                <label for="descripcion">Descripción</label>
+                <input type="text" name="descripcion" id="descripcion">
             </div>
 
+            <div class="form-group">
+                <label for="aula">Aula o laboratorio</label>
+                <input type="text" name="aula" id="aula">
+            </div>
 
             <div class="form-group">
-                <label>Día de clase</label>
-                <input type="text" placeholder="Ej. Lunes y martes">
+                <label>Días de clase</label>
+                <div class="days">
+                    <?php foreach ($dias as $diaClave => $diaNombre): ?>
+                        <?php if ($diaClave === "domingo") continue; ?>
+                        <label>
+                            <input type="checkbox" name="dias[]" value="<?= h($diaClave) ?>">
+                            <?= h($diaNombre) ?>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
             <div class="double-field">
-
                 <div class="form-group">
-                    <label>Hora de inicio</label>
-                    <input type="time">
+                    <label for="hora_inicio">Hora de inicio *</label>
+                    <input type="time" name="hora_inicio" id="hora_inicio" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Hora de fin</label>
-                    <input type="time">
+                    <label for="hora_fin">Hora de fin *</label>
+                    <input type="time" name="hora_fin" id="hora_fin" required>
                 </div>
-
             </div>
 
             <div class="form-buttons">
-
-                <button type="button"
-                        class="btn-secondary"
-                        id="cancelarMateria">
-
-                    Cancelar
-
-                </button>
-
-                <button type="submit"
-                        class="btn-primary">
-
-                    Guardar materia
-
-                </button>
-
+                <button type="button" class="btn-secondary" id="cancelarMateria">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar materia</button>
             </div>
-
         </form>
-
     </div>
-
 </div>
-
-
-
-
-
-
-
-<!-- Modal Eliminar Materia -->
-
-<div id="modalEliminarMateria" class="modal">
-
-    <div class="modal-eliminar">
-
-        <div class="icono-eliminar">
-            🗑
-        </div>
-
-        <h2>Eliminar materia</h2>
-
-        <p>
-            ¿Estás seguro de que deseas eliminar esta materia?
-            Esta acción no se puede deshacer.
-        </p>
-
-        <div class="botones-eliminar">
-
-            <button
-                id="cancelarEliminarMateria"
-                class="btn-cancelar">
-
-                Cancelar
-
-            </button>
-
-            <button
-                id="confirmarEliminarMateria"
-                class="btn-eliminar">
-
-                Eliminar
-
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-
 
 <script>
+const modalMateria = document.getElementById("modalMateria");
+const formularioMateria = document.getElementById("formMateria");
+const tituloModal = document.getElementById("tituloModal");
 
-const modalMateria =
-document.getElementById("modalMateria");
-
-const abrirMateria =
-document.getElementById("abrirModalMateria");
-
-const cerrarMateria =
-document.querySelector(".cerrarMateria");
-
-const cancelarMateria =
-document.getElementById("cancelarMateria");
-
-const formularioMateria =
-document.getElementById("formMateria");
-
-const modalEliminarMateria =
-document.getElementById("modalEliminarMateria");
-
-const btnEliminarBaseDatos =
-document.getElementById("btnEliminarBaseDatos");
-
-const cancelarEliminarMateria =
-document.getElementById("cancelarEliminarMateria");
-
-const confirmarEliminarMateria =
-document.getElementById("confirmarEliminarMateria");
-
-const materiaBaseDatos =
-document.getElementById("materiaBaseDatos");
-
-
-const editarBaseDatos =
-document.getElementById("editarBaseDatos");
-
-editarBaseDatos.addEventListener("click", () => {
-
-    document.querySelector("#modalMateria h2").textContent =
-    "Editar materia";
-
-    modalMateria.style.display = "flex";
-
-});
-
-abrirMateria.addEventListener("click", () => {
-
-    document.querySelector("#modalMateria h2").textContent =
-    "Agregar nueva materia";
-
+document.getElementById("abrirModalMateria").addEventListener("click", () => {
     formularioMateria.reset();
+    document.getElementById("id_materia").value = "";
+    formularioMateria.action = "agregar_clases.php";
+    tituloModal.textContent = "Agregar nueva materia";
     modalMateria.style.display = "flex";
-
 });
 
-cerrarMateria.addEventListener("click", () => {
-
+document.querySelector(".cerrarMateria").addEventListener("click", () => {
     modalMateria.style.display = "none";
-
 });
 
-cancelarMateria.addEventListener("click", () => {
-
+document.getElementById("cancelarMateria").addEventListener("click", () => {
     modalMateria.style.display = "none";
-
 });
 
-formularioMateria.addEventListener("submit", function(e){
+function editarMateria(boton) {
+    formularioMateria.reset();
 
-    e.preventDefault();
+    document.getElementById("id_materia").value = boton.dataset.id;
+    document.getElementById("nombre").value = boton.dataset.nombre;
+    document.getElementById("profesor").value = boton.dataset.profesor;
+    document.getElementById("descripcion").value = boton.dataset.descripcion;
 
-    document.querySelector("#modalMateria .modal-contenido").innerHTML = `
+    const horarios = JSON.parse(boton.dataset.horarios || "[]");
 
-        <div style="text-align:center;padding:30px;">
+    if (horarios.length > 0) {
+        document.getElementById("hora_inicio").value = horarios[0].hora_inicio;
+        document.getElementById("hora_fin").value = horarios[0].hora_fin;
+        document.getElementById("aula").value = horarios[0].aula || "";
 
-            <div style="
-                width:60px;
-                height:60px;
-                border-radius:50%;
-                border:2px solid #2563eb;
-                margin:0 auto 20px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                color:#2563eb;
-                font-size:28px;
-            ">
-                ✓
-            </div>
-
-            <h2>Cambios guardados correctamente</h2>
-
-            <p>
-                La materia se registró correctamente.
-            </p>
-
-            <button id="cerrarConfirmacion"
-                    class="btn-primary">
-
-                Cerrar
-
-            </button>
-
-        </div>
-
-    `;
-
-    document
-        .getElementById("cerrarConfirmacion")
-        .addEventListener("click", () => {
-
-            modalMateria.style.display = "none";
-            location.reload();
-
+        horarios.forEach(horario => {
+            const checkbox = document.querySelector(
+                'input[name="dias[]"][value="' + horario.dia_semana + '"]'
+            );
+            if (checkbox) checkbox.checked = true;
         });
+    }
 
-});
-  
-btnEliminarBaseDatos.addEventListener("click", () => {
-
-    modalEliminarMateria.style.display = "flex";
-
-});
-
-cancelarEliminarMateria.addEventListener("click", () => {
-
-    modalEliminarMateria.style.display = "none";
-
-});
-
-confirmarEliminarMateria.addEventListener("click", () => {
-
-    materiaBaseDatos.remove();
-
-    modalEliminarMateria.style.display = "none";
-
-});
-
+    formularioMateria.action = "editar_clases.php";
+    tituloModal.textContent = "Editar materia";
+    modalMateria.style.display = "flex";
+}
 </script>
 
 </body>
