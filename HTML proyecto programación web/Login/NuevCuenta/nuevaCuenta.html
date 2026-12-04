@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduTask - Crear cuenta</title>
     <link rel="stylesheet" href="styleNuevaCuenta.css">
-    
 </head>
 <body>
 
@@ -21,49 +20,47 @@
             Empieza a organizar tu tiempo académico.
         </p>
 
-        <form>
+        <form method="POST" action="registro.php">
 
             <div class="form-group">
-                <label>Nombre</label>
-                <input type="text" placeholder="Tu nombre">
+                <label for="nombres">Nombre</label>
+                <input type="text" id="nombres" name="nombres" placeholder="Tu nombre" required>
             </div>
 
             <div class="form-group">
-                <label>Apellidos</label>
-                <input type="text" placeholder="Tus apellidos">
+                <label for="apellidos">Apellidos</label>
+                <input type="text" id="apellidos" name="apellidos" placeholder="Tus apellidos" required>
             </div>
 
             <div class="form-group">
-                <label>Correo electrónico</label>
-                <input type="email" placeholder="tu.correo@ejemplo.com">
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" name="email" placeholder="tu.correo@ejemplo.com" required>
             </div>
 
             <div class="form-group">
-                <label>Contraseña</label>
+                <label for="contrasena">Contraseña</label>
                 <div class="password-field">
-                    <input type="password" placeholder="Crea una contraseña">
+                    <input type="password" id="contrasena" name="contrasena" placeholder="Crea una contraseña" required>
                     <button type="button"> 👁 Mostrar</button>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Confirmar contraseña</label>
+                <label for="confirmar_contrasena">Confirmar contraseña</label>
                 <div class="password-field">
-                    <input type="password" placeholder="Repite tu contraseña">
+                    <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" placeholder="Repite tu contraseña" required>
                     <button type="button"> 👁 Mostrar</button>
                 </div>
             </div>
 
             <div class="terms">
-                <input type="checkbox" id="terms">
+                <input type="checkbox" id="terms" name="terms" required>
                 <label for="terms">
                     Acepto los <a href="#">términos de uso</a>
                 </label>
             </div>
 
-            <a href="../Login.html" class="login-link">Crear cuenta</a>
-            
-           
+            <button type="submit" class="login-link">Crear cuenta</button>
 
         </form>
 
