@@ -27,7 +27,7 @@ if ($usuario && $usuario["activo"] == 1 && password_verify($contrasena, $usuario
     $_SESSION["id_usuario"] = $usuario["id_usuario"];
     $_SESSION["nombres"] = $usuario["nombres"];
 
-    header("Location: Inicio/inicio.html");
+    header("Location: Inicio/inicio.php");
     exit;
 } else {
     echo "<script>alert('Correo o contraseña incorrectos.'); window.location.href = 'Login.html';</script>";

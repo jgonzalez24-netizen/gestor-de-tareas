@@ -15,12 +15,12 @@
             <h2 class="logo">EduTask</h2>
 
             <nav>
-                <a href="../inicio.html">Inicio</a>
-                <a href="../clases/clases.html">Clases</a>
-                <a class="active" href="#">Mis tareas</a>
-                <a href="../configuacion/configuracion.html">Configuración</a>
-                <a href="../calendario/calendario.html">Calendario</a>
-                <a href="../progresoAcademico/progresoAcademico.html">Progreso académico</a>
+            <a href="../inicio.php">Inicio</a>
+            <a href="../clases/clases.php">Clases</a>
+            <a href="../misTareas/misTareas.php">Mis tareas</a>
+            <a href="../configuacion/configuracion.php">Configuración</a>
+            <a href="../calendario/calendario.php">Calendario</a>
+            <a href="../progresoAcademico/progresoAcademico.php">Progreso académico</a>
             </nav>
 
             <div class="semester">
@@ -29,7 +29,7 @@
                 <span>4 materias</span>
             </div>
 
-            <a href="../../Login.html" class="logout">Cerrar sesión</a>
+            <a href="../../salir.php" class="logout">Cerrar sesión</a>
         </aside>
 
         <!-- Main -->
