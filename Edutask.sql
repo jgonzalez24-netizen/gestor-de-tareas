@@ -18,6 +18,16 @@ CREATE TABLE preferencia_usuario (
     id_usuario INT NOT NULL UNIQUE,
     recordatorio_default_min INT DEFAULT 15,
     notificaciones_activas BOOLEAN DEFAULT TRUE,
+    dias_estudio VARCHAR(50) DEFAULT 'Lun,Mar,Mié,Jue,Vie',
+    hora_inicio_estudio TIME DEFAULT '18:00:00',
+    hora_fin_estudio TIME DEFAULT '20:00:00',
+    recordar_entregas BOOLEAN DEFAULT TRUE,
+    recordar_estudio BOOLEAN DEFAULT TRUE,
+    notif_correo BOOLEAN DEFAULT FALSE,
+    resumen_diario BOOLEAN DEFAULT TRUE,
+    inicio_semana VARCHAR(20) DEFAULT 'Lunes',
+    vista_calendario VARCHAR(20) DEFAULT 'Mensual',
+    formato_hora VARCHAR(10) DEFAULT '24h',
     FOREIGN KEY (id_usuario)
         REFERENCES usuario(id_usuario)
         ON DELETE CASCADE
