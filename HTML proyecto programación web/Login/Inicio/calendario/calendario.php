@@ -1,18 +1,106 @@
+<?php
+require_once __DIR__ . "/../../sesion.php";
+require_once __DIR__ . "/../../conexion.php";
+
+$idUsuario = (int) $_SESSION["id_usuario"];
+
+$nombreEstudiante = "";
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT nombres, apellidos FROM usuario WHERE id_usuario = ? LIMIT 1"
+);
+mysqli_stmt_bind_param($stmt, "i", $idUsuario);
+mysqli_stmt_execute($stmt);
+$usuario = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) ?: [];
+mysqli_stmt_close($stmt);
+
+$nombreEstudiante = trim(($usuario["nombres"] ?? "") . " " . ($usuario["apellidos"] ?? ""));
+
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT COUNT(*) AS total FROM materia WHERE id_usuario = ?"
+);
+mysqli_stmt_bind_param($stmt, "i", $idUsuario);
+mysqli_stmt_execute($stmt);
+$totalMaterias = (int) mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))["total"];
+mysqli_stmt_close($stmt);
+
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT
+        COUNT(*) AS total,
+        COALESCE(SUM(CASE WHEN estado = 'completada' THEN 1 ELSE 0 END), 0) AS completadas,
+        COALESCE(SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END), 0) AS pendientes,
+        COALESCE(SUM(CASE WHEN estado = 'en_progreso' THEN 1 ELSE 0 END), 0) AS en_curso
+     FROM tarea
+     WHERE id_usuario = ?"
+);
+mysqli_stmt_bind_param($stmt, "i", $idUsuario);
+mysqli_stmt_execute($stmt);
+$conteos = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) ?: [];
+mysqli_stmt_close($stmt);
+
+$totalTareas = (int) ($conteos["total"] ?? 0);
+$completadas = (int) ($conteos["completadas"] ?? 0);
+$pendientes = (int) ($conteos["pendientes"] ?? 0);
+$enCurso = (int) ($conteos["en_curso"] ?? 0);
+$porCompletar = $pendientes + $enCurso;
+$porcentajeGeneral = $totalTareas > 0
+    ? (int) round(($completadas / $totalTareas) * 100)
+    : 0;
+
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT inicio_semana, vista_calendario, formato_hora
+     FROM preferencia_usuario
+     WHERE id_usuario = ?
+     LIMIT 1"
+);
+mysqli_stmt_bind_param($stmt, "i", $idUsuario);
+mysqli_stmt_execute($stmt);
+$preferencias = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) ?: [];
+mysqli_stmt_close($stmt);
+
+$configCalendario = [
+    "inicioSemana" => $preferencias["inicio_semana"] ?? "Lunes",
+    "vistaCalendario" => $preferencias["vista_calendario"] ?? "Mensual",
+    "formatoHora" => $preferencias["formato_hora"] ?? "24h",
+    "hoy" => date("Y-m-d")
+];
+
+$diasSemana = [
+    "domingo", "lunes", "martes", "miércoles",
+    "jueves", "viernes", "sábado"
+];
+$meses = [
+    1 => "enero", "febrero", "marzo", "abril",
+    "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre"
+];
+$fechaHoy = ucfirst($diasSemana[(int) date("w")]) . " " . date("j")
+    . " de " . $meses[(int) date("n")] . " de " . date("Y");
+
+$encabezadosLunes = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+$encabezadosDomingo = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+$encabezados = $configCalendario["inicioSemana"] === "Domingo"
+    ? $encabezadosDomingo
+    : $encabezadosLunes;
+
+$vistaInicialSemana = $configCalendario["vistaCalendario"] === "Semanal";
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EduTask - Calendario</title>
-<link rel="stylesheet" href="styleCalendario.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTask - Calendario</title>
+    <link rel="stylesheet" href="styleCalendario.css">
 </head>
-
 <body>
 
 <div class="layout">
 
     <aside class="sidebar">
-
         <div class="logo">
             <h2>EduTask</h2>
             <span>Planificación académica</span>
@@ -23,339 +111,374 @@
             <a href="../clases/clases.php">Clases</a>
             <a href="../misTareas/misTareas.php">Mis tareas</a>
             <a href="../configuacion/configuracion.php">Configuración</a>
-            <a class="active" href="#">Calendario</a>
+            <a class="active" href="calendario.php">Calendario</a>
             <a href="../progresoAcademico/progresoAcademico.php">Progreso académico</a>
         </nav>
 
         <div class="semester">
             <h4>Semestre actual</h4>
             <p>Agosto - diciembre 2026</p>
-            <span>4 materias</span>
+            <span><?= $totalMaterias ?> materias</span>
         </div>
 
         <a href="../../salir.php" class="logout">Cerrar sesión</a>
-
     </aside>
 
     <main class="content">
-
         <header class="topbar">
-            <span>Miércoles 7 de octubre de 2026</span>
-            <strong>Estudiante: Jesus Alberto</strong>
+            <span><?= h($fechaHoy) ?></span>
+            <strong>Estudiante: <?= h($nombreEstudiante) ?></strong>
         </header>
 
         <section class="page-title">
             <h1>Calendario</h1>
-            <p>
-                Fechas de entrega de las tareas registradas · Octubre de 2026
-            </p>
+            <p>Fechas de entrega de las tareas registradas</p>
         </section>
 
-        <!-- Controles -->
         <section class="calendar-controls">
-
             <div class="left">
-                
-                <button class="circle"><</button>
-                <h2>Octubre de 2026</h2>
-                <button class="circle">></button>
-
-                <button class="today">
-                    Hoy
-                </button>
+                <button class="circle" id="btnAnterior" type="button" aria-label="Anterior">&lt;</button>
+                <h2 id="tituloMes"></h2>
+                <button class="circle" id="btnSiguiente" type="button" aria-label="Siguiente">&gt;</button>
+                <button class="today" id="btnHoy" type="button">Hoy</button>
             </div>
 
             <div class="right">
-                <button id="btnMes" class="active-view">Mes</button>
-                <button id="btnSemana">Semana</button>
+                <button id="btnMes" type="button">Mes</button>
+                <button id="btnSemana" type="button">Semana</button>
             </div>
-
         </section>
 
         <section class="stats">
-
             <div class="card">
                 <span>Tareas registradas</span>
-                <h2>8</h2>
+                <h2><?= $totalTareas ?></h2>
             </div>
-
             <div class="card">
                 <span>Completadas</span>
-                <h2>4</h2>
+                <h2><?= $completadas ?></h2>
             </div>
-
             <div class="card">
                 <span>Por completar</span>
-                <h2>4</h2>
+                <h2><?= $porCompletar ?></h2>
             </div>
-
             <div class="card progress">
                 <span>Progreso general</span>
-                <h2>50%</h2>
+                <h2><?= $porcentajeGeneral ?>%</h2>
             </div>
-
         </section>
 
-
         <div id="vistaMes">
-        <!-- Calendario -->
-            <section class="calendar">
-
-                <div class="weekday">Lunes</div>
-                <div class="weekday">Martes</div>
-                <div class="weekday">Miércoles</div>
-                <div class="weekday">Jueves</div>
-                <div class="weekday">Viernes</div>
-                <div class="weekday">Sábado</div>
-                <div class="weekday">Domingo</div>
-
-                <!-- Semana 1 -->
-                <div class="day muted">28</div>
-                <div class="day muted">29</div>
-                <div class="day muted">30</div>
-
-                <div class="day">
-                    <span class="number">1</span>
-                    <div class="task task-completed">
-                        <span class="task-title">Alfabetos y lenguajes</span>
-                        <span class="task-meta">23:59 · Completada</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">2</span>
-                    <div class="task task-completed">
-                        <span class="task-title">Práctica de funciones</span>
-                        <span class="task-meta">23:59 · Completada</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">3</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <div class="day">
-                    <span class="number">4</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <!-- Semana 2 -->
-                <div class="day">
-                    <span class="number">5</span>
-                    <div class="task task-completed">
-                        <span class="task-title">Modelo entidad-relación</span>
-                        <span class="task-meta">23:59 · Completada</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">6</span>
-                    <div class="task task-completed">
-                        <span class="task-title">Modelo OSI</span>
-                        <span class="task-meta">23:59 · Completada</span>
-                    </div>
-                </div>
-
-                <div class="day active-day">
-                    <div class="day-header">
-                        <span class="number">7</span>
-                        <span class="today-badge">Hoy</span>
-                    </div>
-                    <div class="task task-progress">
-                        <span class="task-title">Consultas SQL</span>
-                        <span class="task-meta">23:59 · En curso</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">8</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <div class="day">
-                    <span class="number">9</span>
-                    <div class="task task-pending">
-                        <span class="task-title">Práctica de subnetting</span>
-                        <span class="task-meta">23:59 · Pendiente</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">10</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <div class="day">
-                    <span class="number">11</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <!-- Semana 3 -->
-                <div class="day">
-                    <span class="number">12</span>
-                    <div class="task task-pending">
-                        <span class="task-title">Ejercicios de recursión</span>
-                        <span class="task-meta">23:59 · Pendiente</span>
-                    </div>
-                </div>
-
-                <div class="day">
-                    <span class="number">13</span>
-                    <div class="no-tasks">Sin entregas</div>
-                </div>
-
-                <div class="day">
-                    <span class="number">14</span>
-                    <div class="task task-pending">
-                        <span class="task-title">Autómatas finitos</span>
-                        <span class="task-meta">23:59 · Pendiente</span>
-                    </div>
-                </div>
-
-                <div class="day"><span class="number">15</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">16</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">17</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">18</span><div class="no-tasks">Sin entregas</div></div>
-
-                <!-- Semana 4 -->
-                <div class="day"><span class="number">19</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">20</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">21</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">22</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">23</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">24</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">25</span><div class="no-tasks">Sin entregas</div></div>
-
-                <!-- Semana 5 -->
-                <div class="day"><span class="number">26</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">27</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">28</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">29</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">30</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day"><span class="number">31</span><div class="no-tasks">Sin entregas</div></div>
-                <div class="day muted">1</div>
-
-            </section>
-
-            <section class="pending">
-
-                <div>
-                    <strong>Hoy: Consultas SQL - Base de Datos</strong>
-                    <p>
-                        Próximas entregas:
-                        09 oct · Práctica de subnetting |
-                        12 oct · Ejercicios de recursión |
-                        14 oct · Autómatas finitos
-                    </p>
-                </div>
-
-                <span>07 oct · 23:59 · En curso</span>
-
-            </section>
+            <section class="calendar" id="calendarioMes"></section>
+            <section class="pending" id="resumenEntregas"></section>
         </div>
 
         <div id="vistaSemana" style="display:none;">
-
-    <section class="card horario-semanal">
-
-        <h2>Semana del 5 al 11 de octubre</h2>
-
-        <div class="horario-grid">
-
-            <div class="weekday">Lunes</div>
-            <div class="weekday">Martes</div>
-            <div class="weekday">Miércoles</div>
-            <div class="weekday">Jueves</div>
-            <div class="weekday">Viernes</div>
-            <div class="weekday">Sábado</div>
-            <div class="weekday">Domingo</div>
-
-            <div class="day">
-                <span class="number">5</span>
-                <div class="task task-completed">
-                    Modelo entidad-relación
-                </div>
-            </div>
-
-            <div class="day">
-                <span class="number">6</span>
-                <div class="task task-completed">
-                    Modelo OSI
-                </div>
-            </div>
-
-            <div class="day active-day">
-                <span class="number">7</span>
-                <div class="task task-progress">
-                    Consultas SQL
-                </div>
-            </div>
-
-            <div class="day">
-                <span class="number">8</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
-
-            <div class="day">
-                <span class="number">9</span>
-                <div class="task task-pending">
-                    Práctica de subnetting
-                </div>
-            </div>
-
-            <div class="day">
-                <span class="number">10</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
-
-            <div class="day">
-                <span class="number">11</span>
-                <div class="no-tasks">Sin entregas</div>
-            </div>
-
+            <section class="card horario-semanal">
+                <h2 id="tituloSemana"></h2>
+                <div class="horario-grid" id="calendarioSemana"></div>
+            </section>
+            <section class="pending" id="resumenEntregasSemana"></section>
         </div>
 
-
-
-</div>
-</section>
-
-
-
     </main>
-
 </div>
-
 
 <script>
+const CONFIG_CALENDARIO = <?= json_encode(
+    $configCalendario,
+    JSON_UNESCAPED_UNICODE
+    | JSON_HEX_TAG
+    | JSON_HEX_APOS
+    | JSON_HEX_AMP
+    | JSON_HEX_QUOT
+) ?>;
 
-const btnMes = document.getElementById("btnMes");
-const btnSemana = document.getElementById("btnSemana");
+const nombresMeses = [
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+];
 
-const vistaMes = document.getElementById("vistaMes");
-const vistaSemana = document.getElementById("vistaSemana");
+const diasLunes = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const diasDomingo = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const diasEncabezado = CONFIG_CALENDARIO.inicioSemana === "Domingo" ? diasDomingo : diasLunes;
 
-btnMes.addEventListener("click", () => {
+let focoInicial = new Date(CONFIG_CALENDARIO.hoy + "T12:00:00");
+let anioActual = focoInicial.getFullYear();
+let mesActual = focoInicial.getMonth() + 1;
+let fechaFocoSemana = new Date(focoInicial);
+let modoVista = CONFIG_CALENDARIO.vistaCalendario === "Semanal" ? "semana" : "mes";
+let tareasDelRango = [];
 
-    vistaMes.style.display = "block";
-    vistaSemana.style.display = "none";
+const escapeHtml = (valor) => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+}[caracter]));
 
-    btnMes.classList.add("active-view");
-    btnSemana.classList.remove("active-view");
+const fechaISO = (fecha) => {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
+};
 
+const fechaLegible = (fechaISOTexto) => {
+    const [anio, mes, dia] = fechaISOTexto.split("-").map(Number);
+    return new Intl.DateTimeFormat("es-MX", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC"
+    }).format(new Date(Date.UTC(anio, mes - 1, dia)));
+};
+
+const formatearHora = (hora) => {
+    if (!hora) return "";
+    const [h, m] = hora.split(":").map(Number);
+
+    if (CONFIG_CALENDARIO.formatoHora === "12h") {
+        const sufijo = h >= 12 ? "p. m." : "a. m.";
+        const hora12 = h % 12 || 12;
+        return `${hora12}:${String(m).padStart(2, "0")} ${sufijo}`;
+    }
+
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const claseEstado = (estado) => {
+    if (estado === "completada") return "task-completed";
+    if (estado === "en_progreso") return "task-progress";
+    return "task-pending";
+};
+
+const textoEstado = (estado) => {
+    if (estado === "completada") return "Completada";
+    if (estado === "en_progreso") return "En curso";
+    return "Pendiente";
+};
+
+const tareasPorFecha = () => {
+    const grupos = {};
+    tareasDelRango.forEach(tarea => {
+        if (!grupos[tarea.fecha_entrega]) grupos[tarea.fecha_entrega] = [];
+        grupos[tarea.fecha_entrega].push(tarea);
+    });
+    return grupos;
+};
+
+const htmlTareasDia = (fecha, porFecha) => {
+    const tareas = porFecha[fecha] || [];
+
+    if (!tareas.length) {
+        return '<div class="no-tasks">Sin entregas</div>';
+    }
+
+    return tareas.map(tarea => `
+        <div class="task ${claseEstado(tarea.estado)}">
+            <span class="task-title">${escapeHtml(tarea.nombre)}</span>
+            <span class="task-meta">
+                ${escapeHtml(tarea.nombre_materia || "Sin materia")}
+                ${tarea.hora_entrega ? " · " + escapeHtml(formatearHora(tarea.hora_entrega)) : ""}
+                · ${textoEstado(tarea.estado)}
+            </span>
+        </div>
+    `).join("");
+};
+
+const renderCeldaDia = (fecha, porFecha, muted = false) => {
+    const hoy = fechaISO(new Date(CONFIG_CALENDARIO.hoy + "T12:00:00"));
+    const esHoy = fecha === hoy;
+    const numero = Number(fecha.slice(-2));
+    const clases = ["day"];
+
+    if (muted) clases.push("muted");
+    if (esHoy) clases.push("active-day");
+
+    return `
+        <div class="${clases.join(" ")}">
+            <div class="day-header">
+                <span class="number">${numero}</span>
+                ${esHoy ? '<span class="today-badge">Hoy</span>' : ""}
+            </div>
+            ${htmlTareasDia(fecha, porFecha)}
+        </div>
+    `;
+};
+
+const dibujarMes = () => {
+    const primero = new Date(anioActual, mesActual - 1, 1, 12);
+    const diasEnMes = new Date(anioActual, mesActual, 0).getDate();
+    const desplazamiento = CONFIG_CALENDARIO.inicioSemana === "Domingo"
+        ? primero.getDay()
+        : (primero.getDay() + 6) % 7;
+
+    const cantidadCeldas = Math.ceil((desplazamiento + diasEnMes) / 7) * 7;
+    const inicio = new Date(anioActual, mesActual - 1, 1 - desplazamiento, 12);
+    const porFecha = tareasPorFecha();
+
+    document.getElementById("tituloMes").textContent =
+        `${nombresMeses[mesActual - 1][0].toUpperCase()}${nombresMeses[mesActual - 1].slice(1)} de ${anioActual}`;
+
+    const encabezados = diasEncabezado
+        .map(dia => `<div class="weekday">${dia}</div>`)
+        .join("");
+
+    let celdas = "";
+    for (let i = 0; i < cantidadCeldas; i++) {
+        const fecha = new Date(inicio);
+        fecha.setDate(inicio.getDate() + i);
+        const iso = fechaISO(fecha);
+        const muted = fecha.getMonth() !== mesActual - 1;
+        celdas += renderCeldaDia(iso, porFecha, muted);
+    }
+
+    document.getElementById("calendarioMes").innerHTML = encabezados + celdas;
+};
+
+const dibujarSemana = () => {
+    const inicio = new Date(fechaFocoSemana);
+    const dia = inicio.getDay();
+    const diferencia = CONFIG_CALENDARIO.inicioSemana === "Domingo"
+        ? -dia
+        : -(dia + 6) % 7;
+
+    inicio.setDate(inicio.getDate() + diferencia);
+    inicio.setHours(12, 0, 0, 0);
+
+    const fin = new Date(inicio);
+    fin.setDate(inicio.getDate() + 6);
+
+    document.getElementById("tituloSemana").textContent =
+        `Semana del ${inicio.getDate()} al ${fin.getDate()} de ${nombresMeses[fin.getMonth()]}`;
+
+    const porFecha = tareasPorFecha();
+    let html = diasEncabezado.map(diaNombre => `<div class="weekday">${diaNombre}</div>`).join("");
+
+    for (let i = 0; i < 7; i++) {
+        const fecha = new Date(inicio);
+        fecha.setDate(inicio.getDate() + i);
+        html += renderCeldaDia(fechaISO(fecha), porFecha);
+    }
+
+    document.getElementById("calendarioSemana").innerHTML = html;
+};
+
+const dibujarResumen = (datos) => {
+    const hoy = datos.tareasHoy || [];
+    const proximas = datos.proximasEntregas || [];
+
+    const tareaHoyHtml = hoy.length
+        ? hoy.map(tarea => `
+            <p>
+                <strong>${escapeHtml(tarea.nombre)}</strong>
+                · ${escapeHtml(tarea.nombre_materia || "Sin materia")}
+                ${tarea.hora_entrega ? " · " + escapeHtml(formatearHora(tarea.hora_entrega)) : ""}
+                · ${textoEstado(tarea.estado)}
+            </p>
+        `).join("")
+        : "<p>No tienes entregas programadas para hoy.</p>";
+
+    const proximasHtml = proximas.length
+        ? proximas.map(tarea => `
+            <span>
+                ${escapeHtml(fechaLegible(tarea.fecha_entrega))}
+                · ${escapeHtml(tarea.nombre)}
+                · ${escapeHtml(tarea.nombre_materia || "Sin materia")}
+                · ${textoEstado(tarea.estado)}
+            </span>
+        `).join(" | ")
+        : "<span>No hay próximas entregas.</span>";
+
+    const html = `
+        <div>
+            <strong>Entregas de hoy</strong>
+            ${tareaHoyHtml}
+            <p>Próximas entregas: ${proximasHtml}</p>
+        </div>
+    `;
+
+    document.getElementById("resumenEntregas").innerHTML = html;
+    document.getElementById("resumenEntregasSemana").innerHTML = html;
+};
+
+const actualizarVista = () => {
+    document.getElementById("vistaMes").style.display = modoVista === "mes" ? "block" : "none";
+    document.getElementById("vistaSemana").style.display = modoVista === "semana" ? "block" : "none";
+
+    document.getElementById("btnMes").classList.toggle("active-view", modoVista === "mes");
+    document.getElementById("btnSemana").classList.toggle("active-view", modoVista === "semana");
+};
+
+async function cargarCalendario() {
+    try {
+        const respuesta = await fetch(
+            `datos_calendario.php?anio=${anioActual}&mes=${mesActual}`
+        );
+
+        if (!respuesta.ok) throw new Error("No se pudieron cargar las tareas.");
+
+        const datos = await respuesta.json();
+        tareasDelRango = datos.tareas || [];
+
+        dibujarMes();
+        dibujarSemana();
+        dibujarResumen(datos);
+        actualizarVista();
+    } catch (error) {
+        document.getElementById("calendarioMes").innerHTML =
+            '<p>No se pudo cargar el calendario.</p>';
+        document.getElementById("calendarioSemana").innerHTML =
+            '<p>No se pudo cargar el calendario.</p>';
+        console.error(error);
+    }
+}
+
+document.getElementById("btnMes").addEventListener("click", () => {
+    modoVista = "mes";
+    actualizarVista();
 });
 
-btnSemana.addEventListener("click", () => {
-
-    vistaMes.style.display = "none";
-    vistaSemana.style.display = "block";
-
-    btnSemana.classList.add("active-view");
-    btnMes.classList.remove("active-view");
-
+document.getElementById("btnSemana").addEventListener("click", () => {
+    modoVista = "semana";
+    actualizarVista();
 });
 
+document.getElementById("btnAnterior").addEventListener("click", () => {
+    if (modoVista === "mes") {
+        mesActual--;
+        if (mesActual < 1) {
+            mesActual = 12;
+            anioActual--;
+        }
+    } else {
+        fechaFocoSemana.setDate(fechaFocoSemana.getDate() - 7);
+        anioActual = fechaFocoSemana.getFullYear();
+        mesActual = fechaFocoSemana.getMonth() + 1;
+    }
+    cargarCalendario();
+});
+
+document.getElementById("btnSiguiente").addEventListener("click", () => {
+    if (modoVista === "mes") {
+        mesActual++;
+        if (mesActual > 12) {
+            mesActual = 1;
+            anioActual++;
+        }
+    } else {
+        fechaFocoSemana.setDate(fechaFocoSemana.getDate() + 7);
+        anioActual = fechaFocoSemana.getFullYear();
+        mesActual = fechaFocoSemana.getMonth() + 1;
+    }
+    cargarCalendario();
+});
+
+document.getElementById("btnHoy").addEventListener("click", () => {
+    fechaFocoSemana = new Date(CONFIG_CALENDARIO.hoy + "T12:00:00");
+    anioActual = fechaFocoSemana.getFullYear();
+    mesActual = fechaFocoSemana.getMonth() + 1;
+    cargarCalendario();
+});
+
+cargarCalendario();
 </script>
 
 </body>
