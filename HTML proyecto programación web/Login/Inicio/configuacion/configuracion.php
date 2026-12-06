@@ -2,6 +2,8 @@
 require_once __DIR__ . "/../../sesion.php";
 require_once __DIR__ . "/../../conexion.php";
 
+date_default_timezone_set("America/Mazatlan");
+
 $idUsuario = (int) $_SESSION["id_usuario"];
 
 function h($valor)
@@ -115,6 +117,20 @@ $guardado = isset($_GET["guardado"]);
                 La configuración se guardó correctamente.
             </p>
         <?php endif; ?>
+
+        <?php if (isset($_GET["error"])): ?>
+    <p role="alert" style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;">
+        <?php
+        if ($_GET["error"] === "horario") {
+            echo "La hora de fin debe ser posterior a la hora de inicio.";
+        } elseif ($_GET["error"] === "guardar") {
+            echo "No se pudo guardar la configuración. Inténtalo de nuevo.";
+        } else {
+            echo "Ocurrió un error al procesar la configuración.";
+        }
+        ?>
+    </p>
+<?php endif; ?>
 
         <form method="POST" action="guardar_config.php">
             <input

@@ -2,6 +2,17 @@
 require_once __DIR__ . "/../../sesion.php";
 require_once __DIR__ . "/../../conexion.php";
 
+date_default_timezone_set("America/Mazatlan");
+
+$diasSemana = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+$meses = [
+    1 => "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+];
+
+$fechaHoy = ucfirst($diasSemana[(int) date("w")]) . " " . date("j")
+    . " de " . $meses[(int) date("n")] . " de " . date("Y");
+
 $idUsuario = (int) $_SESSION["id_usuario"];
 $nombreEstudiante = htmlspecialchars($_SESSION["nombres"] ?? "", ENT_QUOTES, "UTF-8");
 
@@ -136,7 +147,7 @@ $conteo = count($tareas);
     <main class="main-content">
 
         <header class="topbar">
-            <span>Miércoles 7 de octubre de 2026</span>
+          <span><?= htmlspecialchars($fechaHoy, ENT_QUOTES, "UTF-8") ?></span>
             <span><strong>Estudiante:</strong> <?= $nombreEstudiante ?></span>
         </header>
 
