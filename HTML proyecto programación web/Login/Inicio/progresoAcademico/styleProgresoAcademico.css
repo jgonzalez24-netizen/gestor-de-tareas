@@ -205,3 +205,36 @@ body{
     color:#2563eb;
     font-weight:bold;
 }
+
+.progress h2{
+    color:#2563eb;
+}
+
+.page-header{
+    margin:20px 0;
+}
+
+.progress-subjects{
+    margin-top:20px;
+}
+
+.progress-subjects table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.btn-detail{
+    background:#eef4ff;
+    color:#2563eb;
+    border:none;
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.bottom-progress{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-top:20px;
+}

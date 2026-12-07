@@ -39,11 +39,16 @@
             <span><strong>Estudiante:</strong> Jesús Alberto</span>
         </header>
 
-        <section class="welcome">
-            <h1>Hola, Jesus</h1>
-            <p>Este es el resumen de tu planificación académica para hoy.</p>
-        </section>
+        <section class="page-header">
 
+        <h1>Progreso académico</h1>
+
+        <p>
+            Resumen de las tareas registradas ·
+            Semestre agosto-diciembre 2026
+        </p>
+
+        </section>
         <section class="stats">
             <div class="card stat">
                 <p>Tareas registradas</p>
@@ -66,59 +71,147 @@
             </div>
         </section>
 
-        <section class="dashboard">
+        <section class="card progress-subjects">
 
-            <div class="card tasks">
-                <h3>Tareas del día</h3>
+            <h3>Progreso por materia</h3>
 
-                <div class="task">
-                    <h4>Consultas SQL</h4>
-                    <span class="badge">En curso</span>
-                    <p>Prioridad alta - Finaliza y revisa tus consultas.</p>
-                </div>
-            </div>
+            <table>
 
-            <div class="card deliveries">
-                <h3>Próximas entregas</h3>
+                <thead>
+
+                    <tr>
+                        <th>Materia</th>
+                        <th>Completadas</th>
+                        <th>Por completar</th>
+                        <th>Avance</th>
+                        <th>Detalle</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Base de Datos</td>
+                        <td>1 de 2</td>
+                        <td>1</td>
+
+                        <td>
+                            <div class="progress-bar">
+                                <div class="fill" style="width:50%"></div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <button class="btn-detail">
+                                Ver detalles
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td>Redes</td>
+                        <td>1 de 2</td>
+                        <td>1</td>
+
+                        <td>
+                            <div class="progress-bar">
+                                <div class="fill" style="width:50%"></div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <button class="btn-detail">
+                                Ver detalles
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td>Programación</td>
+                        <td>1 de 2</td>
+                        <td>1</td>
+
+                        <td>
+                            <div class="progress-bar">
+                                <div class="fill" style="width:50%"></div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <button class="btn-detail">
+                                Ver detalles
+                            </button>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+
+        <section class="bottom-progress">
+
+            <div class="card completed">
+
+                <h3>
+                    Tareas completadas
+                </h3>
 
                 <div class="delivery">
-                    <strong>Práctica de subnetting</strong>
-                    <span>Pendiente</span>
+                    <strong>
+                        Modelo entidad-relación
+                    </strong>
+
+                    <span>
+                        Completada
+                    </span>
                 </div>
 
                 <div class="delivery">
-                    <strong>Ejercicios de recursión</strong>
-                    <span>En curso</span>
+                    <strong>
+                        Modelo OSI
+                    </strong>
+
+                    <span>
+                        Completada
+                    </span>
                 </div>
+
             </div>
 
-            <div class="card subjects">
-                <h3>Mis materias</h3>
+            <div class="card pending-tasks">
 
-                <div class="subject">
-                    <span>Base de Datos</span>
-                    <span>1 tarea</span>
+                <h3>
+                    Tareas por completar
+                </h3>
+
+                <div class="delivery">
+                    <strong>
+                        Consultas SQL
+                    </strong>
+
+                    <span>
+                        En curso
+                    </span>
                 </div>
 
-                <div class="subject">
-                    <span>Redes</span>
-                    <span>1 tarea</span>
+                <div class="delivery">
+                    <strong>
+                        Práctica de subnetting
+                    </strong>
+
+                    <span>
+                        Pendiente
+                    </span>
                 </div>
 
-                <div class="subject">
-                    <span>Programación</span>
-                    <span>1 tarea</span>
-                </div>
-            </div>
-
-            <div class="card progress">
-                <h3>Progreso académico</h3>
-
-                <h2>50%</h2>
-
-                <div class="progress-bar">
-                    <div class="fill"></div>
-                </div>
             </div>
 
         </section>
