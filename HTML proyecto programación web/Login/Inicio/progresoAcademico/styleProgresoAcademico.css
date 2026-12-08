@@ -224,12 +224,26 @@ body{
 }
 
 .btn-detail{
+    display:inline-block;
     background:#eef4ff;
     color:#2563eb;
     border:none;
     padding:6px 10px;
     border-radius:6px;
     cursor:pointer;
+    text-decoration:none;
+}
+
+.progress-inline{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.progress-inline .progress-bar{
+    flex:1;
+    min-width:80px;
+    margin-top:0;
 }
 
 .bottom-progress{

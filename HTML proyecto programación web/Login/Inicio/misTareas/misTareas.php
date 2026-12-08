@@ -14,7 +14,20 @@ $fechaHoy = ucfirst($diasSemana[(int) date("w")]) . " " . date("j")
     . " de " . $meses[(int) date("n")] . " de " . date("Y");
 
 $idUsuario = (int) $_SESSION["id_usuario"];
-$nombreEstudiante = htmlspecialchars($_SESSION["nombres"] ?? "", ENT_QUOTES, "UTF-8");
+$stmtUsuario = mysqli_prepare(
+    $conn,
+    "SELECT nombres, apellidos FROM usuario WHERE id_usuario = ? LIMIT 1"
+);
+mysqli_stmt_bind_param($stmtUsuario, "i", $idUsuario);
+mysqli_stmt_execute($stmtUsuario);
+$usuario = mysqli_fetch_assoc(mysqli_stmt_get_result($stmtUsuario)) ?: [];
+mysqli_stmt_close($stmtUsuario);
+
+$nombreEstudiante = htmlspecialchars(
+    trim(($usuario["nombres"] ?? "") . " " . ($usuario["apellidos"] ?? "")),
+    ENT_QUOTES,
+    "UTF-8"
+);
 
 function h($valor)
 {
