@@ -2,10 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-
-    <title>Recupera contraseña</title>
-    <link rel="stylesheet" href="recuperarContrasenna.css">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambiar contraseña</title>
+    <link rel="stylesheet" href="../recuperarContrasenna.css">
 </head>
 <body>
 
@@ -15,32 +14,38 @@
     </header>
 
     <main class="card">
-
-        <h2>Recupera contraseña</h2>
+        <h2>Cambiar contraseña</h2>
         <p class="subtitle">
-            Ingresa tu correo electrónico y te enviamos un código de verificaión
+            Ingresa y confirma tu nueva contraseña.
         </p>
 
-        <form>
-
+        <form action="guardar_clave.php" method="POST">
             <div class="form-group">
-                <label>Nueva contraseña</label>
-                <input type="email" placeholder="Ingresa tu nueva Contraseña">
+                <label for="nueva_contrasena">Nueva contraseña</label>
+                <input
+                    type="password"
+                    id="nueva_contrasena"
+                    name="nueva_contrasena"
+                    placeholder="Ingresa tu nueva contraseña"
+                    minlength="8"
+                    required
+                >
             </div>
-             
 
-        </form>
-
-        <form >
             <div class="form-group">
-                <label>Confirmar contraseña</label>
-                <input type="password" placeholder="Repite tu nueva Contraseña">
-            </div>   
+                <label for="confirmar_contrasena">Confirmar contraseña</label>
+                <input
+                    type="password"
+                    id="confirmar_contrasena"
+                    name="confirmar_contrasena"
+                    placeholder="Repite tu nueva contraseña"
+                    minlength="8"
+                    required
+                >
+            </div>
 
+            <button type="submit" class="submit-btn">Guardar contraseña</button>
         </form>
-
-        <button onclick="window.location.href='confirmacionCa/confirmacion.html'" class="submit-btn">Guardar contraseña</button>
-
     </main>
 
 </body>

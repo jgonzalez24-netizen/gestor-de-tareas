@@ -2,10 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recupera contraseña</title>
-    <link rel="stylesheet" href="../CambiarContrasenia/recuperarContrasenna.css">
-    
+    <link rel="stylesheet" href="recuperarContrasenna.css">
 </head>
 <body>
 
@@ -15,23 +14,25 @@
     </header>
 
     <main class="card">
-
         <h2>Recupera contraseña</h2>
         <p class="subtitle">
-            Ingresa tu correo electrónico y te enviamos un código de verificaión
+            Ingresa tu correo electrónico y te enviamos un código de verificación.
         </p>
 
-        <form>
-
+        <form action="enviar_codigo.php" method="POST">
             <div class="form-group">
-                <label>Correo electrónico</label>
-                <input type="email" placeholder="tu.correo@ejemplo.com">
-            </div>           
+                <label for="email">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="tu.correo@ejemplo.com"
+                    required
+                >
+            </div>
 
+            <button type="submit" class="submit-btn">Enviar código</button>
         </form>
-
-        <button onclick="window.location.href='verificarcodigo/verificarCodigoDigitos.html'" class="submit-btn">Enviar código</button>
-
     </main>
 
 </body>
