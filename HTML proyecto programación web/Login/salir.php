@@ -2,6 +2,7 @@
 session_start();
 
 $_SESSION = [];
+session_unset();
 
 if (ini_get("session.use_cookies")) {
     $parametros = session_get_cookie_params();
@@ -9,8 +10,8 @@ if (ini_get("session.use_cookies")) {
     setcookie(
         session_name(),
         "",
-        time() - 42000,
-        $parametros["path"],
+        time() - 3600,
+        $parametros["path"] ?: "/",
         $parametros["domain"],
         $parametros["secure"],
         $parametros["httponly"]
@@ -19,5 +20,10 @@ if (ini_get("session.use_cookies")) {
 
 session_destroy();
 
+// XAMPP
 header("Location: /tareas/HTML%20proyecto%20programaci%C3%B3n%20web/Login/Login.html");
+
+// InfinityFree: descomenta al subirlo
+// header("Location: Login/Login.html");
 exit;
+?>

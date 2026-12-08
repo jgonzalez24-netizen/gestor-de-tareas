@@ -23,10 +23,10 @@
             </p>
 
             <form action="validar_login.php" method="POST">
-                <label for="email">Correo electrónico</label>
+                <label for="correo">Correo electrónico</label>
                 <input
                     type="email"
-                    id="email"
+                    id="correo"
                     name="email"
                     placeholder="usuario@ejemplo.com"
                     required
@@ -41,12 +41,12 @@
                         placeholder="Ingresa tu contraseña"
                         required
                     >
-                    <button type="button">👁 Mostrar</button>
+                    <button type="button" id="togglePassword">👁 Mostrar</button>
                 </div>
 
                 <div class="options">
                     <label>
-                        <input type="checkbox" name="recordarme">
+                        <input type="checkbox" id="recordarme" name="recordarme">
                         Recordarme
                     </label>
 
@@ -65,6 +65,37 @@
         </div>
 
     </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const campoCorreo = document.getElementById("correo");
+        const campoRecordarme = document.getElementById("recordarme");
+        const campoPassword = document.getElementById("password");
+        const botonToggle = document.getElementById("togglePassword");
+        const formulario = campoCorreo.closest("form");
+
+        const correoGuardado = localStorage.getItem("edutask_correo");
+
+        if (correoGuardado) {
+            campoCorreo.value = correoGuardado;
+            campoRecordarme.checked = true;
+        }
+
+        botonToggle.addEventListener("click", () => {
+            const mostrar = campoPassword.type === "password";
+            campoPassword.type = mostrar ? "text" : "password";
+            botonToggle.textContent = mostrar ? "👁 Ocultar" : "👁 Mostrar";
+        });
+
+        formulario.addEventListener("submit", () => {
+            if (campoRecordarme.checked) {
+                localStorage.setItem("edutask_correo", campoCorreo.value.trim());
+            } else {
+                localStorage.removeItem("edutask_correo");
+            }
+        });
+    });
+    </script>
 
 </body>
 </html>
