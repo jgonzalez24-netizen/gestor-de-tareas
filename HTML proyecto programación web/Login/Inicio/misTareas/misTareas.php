@@ -50,6 +50,7 @@ $buscar = trim($_GET["buscar"] ?? "");
 $filtroMateria = $_GET["materia"] ?? "";
 $filtroPrioridad = $_GET["prioridad"] ?? "";
 $filtroFecha = $_GET["fecha"] ?? "";
+$mensaje = trim($_GET["mensaje"] ?? "");
 
 $sql = "
     SELECT t.id_tarea, t.id_materia, t.nombre, t.descripcion,
@@ -172,6 +173,12 @@ $conteo = count($tareas);
             <button type="button" class="btn-add" id="abrirModal">+ Agregar tarea</button>
         </section>
 
+        <?php if ($mensaje !== ""): ?>
+            <div class="alerta" role="alert" style="margin: 0 0 18px; padding: 12px 16px; border-radius: 8px; background: #dcfce7; color: #166534;">
+                <?= h($mensaje) ?>
+            </div>
+        <?php endif; ?>
+
         <section class="tasks-layout">
 
             <div class="tasks-left">
@@ -280,7 +287,7 @@ $conteo = count($tareas);
                 <div class="card">
                     <h3><?= $tareaEdicion ? "Editar tarea" : "Crear o editar tarea" ?></h3>
 
-                    <form method="POST" action="editar_tarea.php">
+                    <form method="POST" action="<?= $tareaEdicion ? 'editar_tarea.php' : 'agregar_tarea.php' ?>">
                         <input type="hidden" name="id_tarea" value="<?= (int) ($tareaEdicion["id_tarea"] ?? 0) ?>">
 
                         <div class="form-group">
@@ -351,7 +358,11 @@ $conteo = count($tareas);
                         </div>
 
                         <div class="form-buttons">
-                            <button type="reset" class="btn-secondary">Cancelar</button>
+                            <?php if ($tareaEdicion): ?>
+                                <a href="misTareas.php" class="btn-secondary">Cancelar</a>
+                            <?php else: ?>
+                                <button type="reset" class="btn-secondary">Cancelar</button>
+                            <?php endif; ?>
                             <button type="submit" class="btn-primary">Guardar tarea</button>
                         </div>
                     </form>

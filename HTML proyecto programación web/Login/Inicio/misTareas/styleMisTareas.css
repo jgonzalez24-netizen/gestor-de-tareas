@@ -335,13 +335,18 @@ form{
     margin-top:16px;
 }
 
-.form-buttons button{
+.form-buttons button,
+.form-buttons a{
     flex:1;
     padding:10px 14px;
     border-radius:8px;
     font-size:13px;
     font-weight:600;
     cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
 }
 
 .btn-secondary{
