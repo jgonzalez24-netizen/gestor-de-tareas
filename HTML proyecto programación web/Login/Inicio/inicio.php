@@ -2,6 +2,22 @@
 require_once __DIR__ . "/../sesion.php";
 require_once __DIR__ . "/../conexion.php";
 
+date_default_timezone_set("America/Mazatlan");
+
+function h($valor)
+{
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
+}
+
+$diasSemana = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+$meses = [
+    1 => "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+];
+
+$fechaHoy = ucfirst($diasSemana[(int) date("w")]) . " " . date("j")
+    . " de " . $meses[(int) date("n")] . " de " . date("Y");
+
 $idUsuario = (int) $_SESSION["id_usuario"];
 
 function obtenerUnaFila($conn, $sql, $idUsuario)
@@ -275,12 +291,14 @@ $diasEstudio = array_filter(
                     <?php foreach ($materias as $materia): ?>
                         <?php $cantidad = (int) $materia["tareas_pendientes"]; ?>
                         <div class="subject">
-                            <span>
-                                <?= h($materia["nombre"]) ?>
+                            <div>
+                                <strong><?= h($materia["nombre"]) ?></strong>
                                 <?php if (!empty($materia["profesor"])): ?>
-                                    · <?= h($materia["profesor"]) ?>
+                                    <p style="font-size: 12px; color: #6b7280; margin-top: 2px;">
+                                        <?= h($materia["profesor"]) ?>
+                                    </p>
                                 <?php endif; ?>
-                            </span>
+                            </div>
                             <span>
                                 <?= $cantidad ?>
                                 <?= $cantidad === 1 ? "tarea por completar" : "tareas por completar" ?>
